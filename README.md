@@ -15,7 +15,6 @@
 ### 🛠 Current Stack (Agentic Edition)
 ```text
 Core           • LangChain • LangGraph • CrewAI • AutoGen • LlamaIndex
-LLMs           • GPT-4o • Claude 3.5 • Llama-3.1-70B • Grok • Mixtral
 Vector DBs     • Chroma • Pinecone • Weaviate • Qdrant
 Tools          • Tavily • Browserless • Playwright • Function calling
 Languages      • Python (main) • pytorch tensorflow 
