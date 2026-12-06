@@ -101,6 +101,14 @@ void main() {
   col += pale * beacon * 0.10;
   col += teal * topGlow * 0.22;
 
+  // overexposed bloom at the crown of the frame
+  float bloom = exp(-pow((uv.x - 0.54) * 2.1, 2.0)) * exp(-pow((uv.y - 0.72) * 2.05, 2.0));
+  col += vec3(0.7, 0.9, 0.86) * bloom * 0.5;
+
+  // soft light spilling down from the top edge
+  float crown = smoothstep(0.42, 1.06, uv.y) * exp(-pow((uv.x - 0.5) * 1.15, 2.0));
+  col += vec3(0.3, 0.46, 0.44) * crown * 0.16;
+
   // vignette + lower darkness keeps content legible
   float vig = smoothstep(1.25, 0.25, length((uv - vec2(0.5, 0.54)) * vec2(1.25, 1.0)));
   col *= 0.35 + 0.65 * vig;

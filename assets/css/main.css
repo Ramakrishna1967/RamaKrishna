@@ -256,9 +256,10 @@ ol {
   inset: 0;
   z-index: 95;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.52;
+  mix-blend-mode: overlay;
   background-repeat: repeat;
-  background-size: 220px 220px;
+  background-size: 140px 140px;
 }
 
 /* ---------- site header ---------- */
@@ -514,10 +515,10 @@ ol {
 
 .particle-title {
   position: absolute;
-  top: 16%;
+  top: 28%;
   left: 0;
   right: 0;
-  height: 60%;
+  height: 58%;
   z-index: 1;
   pointer-events: none;
 }
@@ -533,9 +534,9 @@ ol {
   display: none;
   align-items: center;
   justify-content: center;
-  font-size: clamp(5rem, 14vw, 16rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-size: clamp(4.2rem, 14vw, 15rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
   white-space: nowrap;
 }
 
@@ -2745,8 +2746,8 @@ html:not(.js-ready) .gh-cell {
   }
 
   .particle-title {
-    top: 23%;
-    height: 48%;
+    top: 26%;
+    height: 46%;
   }
 
   .hero-status {
@@ -3105,7 +3106,7 @@ html:not(.js-ready) .gh-cell {
   }
 
   .particle-title {
-    top: 25%;
+    top: 27%;
     height: 44%;
   }
 

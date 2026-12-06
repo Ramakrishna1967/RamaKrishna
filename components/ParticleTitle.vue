@@ -6,289 +6,295 @@ const canvasEl = ref<HTMLCanvasElement | null>(null)
 const failed = ref(false)
 const loaded = useState('loaded', () => false)
 
-interface Particle {
-  hx: number
-  hy: number
-  dx: number
-  dy: number
-  seed: number
-  speed: number
-  amp: number
-  delay: number
-  size: number
-  tone: number
-}
+let gl: WebGLRenderingContext | null = null
+let program: WebGLProgram | null = null
+let buffer: WebGLBuffer | null = null
+let texture: WebGLTexture | null = null
 
-interface TrailPoint {
-  x: number
-  y: number
-  life: number
-}
+let uRes: WebGLUniformLocation | null = null
+let uTime: WebGLUniformLocation | null = null
+let uReveal: WebGLUniformLocation | null = null
+let uDissolve: WebGLUniformLocation | null = null
+let uPointer: WebGLUniformLocation | null = null
+let uPointerAmt: WebGLUniformLocation | null = null
+let uClick: WebGLUniformLocation | null = null
 
-const TRAIL = 8
-const CAP_DESKTOP = 9000
-const CAP_MOBILE = 5600
-
-let ctx: CanvasRenderingContext2D | null = null
-let particles: Particle[] = []
-let drawX = new Float32Array(0)
-let drawY = new Float32Array(0)
-let drawA = new Float32Array(0)
-let drawS = new Float32Array(0)
+let start = 0
 let W = 1
 let H = 1
 let dpr = 1
-let count = 0
-
-let start = 0
 let reveal = 0
+let revealStartAt = 0
 let dissolve = 0
-let scrollY = 0
-let viewportH = 1
-let scrollBoost = 0
 let lastScroll = 0
-
-let visible = true
-let reduced = false
-let observer: IntersectionObserver | null = null
+let scrollBoost = 0
+let clickStrength = 0
 let resizeTimer: ReturnType<typeof setTimeout> | null = null
+let observer: IntersectionObserver | null = null
+let reduced = false
+let visible = true
 
-const trail: TrailPoint[] = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, life: 0 }))
-let trailHead = 0
-let lastTrailAt = 0
+const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, amt: 0, targetAmt: 0 }
+const clickPos = { x: 0.5, y: 0.5 }
 
-function fitText(context: CanvasRenderingContext2D, lines: string[], maxWidth: number, maxSize: number) {
+const vertexSource = `
+attribute vec2 aPos;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`
+
+const fragmentSource = `
+precision highp float;
+
+uniform sampler2D uTex;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uReveal;
+uniform float uDissolve;
+uniform vec2 uPointer;
+uniform float uPointerAmt;
+uniform vec3 uClick;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float amp = 0.55;
+  for (int i = 0; i < 4; i++) {
+    v += amp * noise(p);
+    p = p * 2.03 + vec2(19.7, 7.3);
+    amp *= 0.5;
+  }
+  return v;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float a = texture2D(uTex, uv).a;
+  if (a <= 0.002) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
+
+  float aspect = uRes.x / max(uRes.y, 1.0);
+
+  float n = fbm(uv * vec2(4.1 * aspect, 4.1) + vec2(uTime * 0.045, -uTime * 0.032));
+  float speck = noise(gl_FragCoord.xy * 0.62 + fract(uTime * 0.6) * 97.0);
+  float field = n * 0.6 + speck * 0.4;
+
+  float erode = (1.0 - uReveal) * 1.3 + uDissolve * 1.4;
+  erode += 0.045 * (0.5 + 0.5 * sin(uTime * 0.42 + n * 4.2));
+
+  vec2 pd = (uv - uPointer) * vec2(aspect, 1.0);
+  erode += exp(-dot(pd, pd) * 24.0) * 0.75 * uPointerAmt;
+
+  vec2 cd = (uv - uClick.xy) * vec2(aspect, 1.0);
+  float ring = exp(-pow(length(cd) - 0.10 * (1.0 - uClick.z), 2.0) * 220.0) * uClick.z;
+  erode += ring * 1.15;
+
+  float mask = smoothstep(erode - 0.05, erode + 0.05, field);
+  float alpha = a * mask;
+  if (alpha <= 0.002) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
+
+  float grain = hash(gl_FragCoord.xy + fract(uTime) * 311.0);
+  vec3 col = vec3(0.975, 0.995, 0.985) * (0.92 + grain * 0.14);
+
+  gl_FragColor = vec4(col, alpha);
+}
+`
+
+function compile(type: number, source: string) {
+  if (!gl) return null
+  const shader = gl.createShader(type)
+  if (!shader) return null
+  gl.shaderSource(shader, source)
+  gl.compileShader(shader)
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader)
+    return null
+  }
+  return shader
+}
+
+function fitText(ctx: CanvasRenderingContext2D, lines: string[], maxWidth: number, maxSize: number) {
   const probe = 100
-  const font = (size: number) => `600 ${size}px "General Sans", "Helvetica Neue", Arial, sans-serif`
-  context.font = font(probe)
+  const font = (size: number) => `700 ${size}px "General Sans", "Helvetica Neue", Arial, sans-serif`
+  ctx.font = font(probe)
+  if ('letterSpacing' in ctx) (ctx as any).letterSpacing = `${Math.round(-probe * 0.045)}px`
   let widest = 1
-  for (const line of lines) widest = Math.max(widest, context.measureText(line).width)
+  for (const line of lines) widest = Math.max(widest, ctx.measureText(line).width)
   return Math.min((maxWidth / widest) * probe, maxSize)
 }
 
-function buildParticles() {
+function buildTexture() {
+  if (!gl) return
   const el = holder.value
-  const canvas = canvasEl.value
-  if (!el || !canvas) return
+  if (!el) return
 
   W = Math.max(1, el.clientWidth)
   H = Math.max(1, el.clientHeight)
   dpr = Math.min(window.devicePixelRatio || 1, 1.5)
 
-  canvas.width = Math.floor(W * dpr)
-  canvas.height = Math.floor(H * dpr)
-  ctx = canvas.getContext('2d', { alpha: true })
+  const mobile = W < 760
+  const lines = mobile ? ['RAMA', 'KRISHNA'] : ['RAMA KRISHNA']
+  const off = document.createElement('canvas')
+  off.width = Math.floor(W * dpr)
+  off.height = Math.floor(H * dpr)
+  const ctx = off.getContext('2d')
   if (!ctx) {
     failed.value = true
     return
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-  const off = document.createElement('canvas')
-  off.width = Math.round(W)
-  off.height = Math.round(H)
-  const offCtx = off.getContext('2d', { willReadFrequently: true })
-  if (!offCtx) {
-    failed.value = true
-    return
-  }
+  ctx.scale(dpr, dpr)
+  ctx.clearRect(0, 0, W, H)
+  ctx.fillStyle = '#ffffff'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
 
-  const mobile = W < 760
-  const lines = mobile ? ['RAMA', 'KRISHNA'] : ['RAMA KRISHNA']
-  const maxWidth = W * (mobile ? 0.86 : 0.9)
-  const maxSize = H * (mobile ? 0.46 : 0.52)
-  const size = Math.floor(fitText(offCtx, lines, maxWidth, maxSize))
-  const font = `600 ${size}px "General Sans", "Helvetica Neue", Arial, sans-serif`
+  const maxWidth = W * (mobile ? 0.99 : 1.08)
+  const maxSize = H * (mobile ? 0.46 : 0.92)
+  const size = Math.floor(fitText(ctx, lines, maxWidth, maxSize))
+  ctx.font = `700 ${size}px "General Sans", "Helvetica Neue", Arial, sans-serif`
+  if ('letterSpacing' in ctx) (ctx as any).letterSpacing = `${Math.round(-size * 0.045)}px`
 
-  offCtx.clearRect(0, 0, W, H)
-  offCtx.fillStyle = '#ffffff'
-  offCtx.textAlign = 'center'
-  offCtx.textBaseline = 'middle'
-  offCtx.font = font
-  if ('letterSpacing' in offCtx) (offCtx as any).letterSpacing = `${Math.round(-size * 0.035)}px`
-
-  const lineHeight = size * 0.84
+  const lineHeight = size * 0.82
   const total = (lines.length - 1) * lineHeight
   lines.forEach((line, i) => {
-    const y = H / 2 - total / 2 + i * lineHeight
-    offCtx.fillText(line, W / 2, y)
+    ctx.fillText(line, W / 2, H / 2 - total / 2 + i * lineHeight)
   })
 
-  const data = offCtx.getImageData(0, 0, off.width, off.height).data
-  const step = mobile ? 3 : 2
-  const coords: number[] = []
-
-  for (let y = 0; y < off.height; y += step) {
-    for (let x = 0; x < off.width; x += step) {
-      const a = data[(y * off.width + x) * 4 + 3]
-      if (a > 110) coords.push(x, y)
-    }
-  }
-
-  const rawCount = Math.floor(coords.length / 2)
-  if (!rawCount) {
+  if (!texture) texture = gl.createTexture()
+  if (!texture) {
     failed.value = true
     return
   }
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 
-  const cap = mobile ? CAP_MOBILE : CAP_DESKTOP
-  const keep = Math.max(1, Math.ceil(rawCount / cap))
-  const next: Particle[] = []
+  resize()
+}
 
-  for (let i = 0; i < rawCount; i += keep) {
-    const x = coords[i * 2]!
-    const y = coords[i * 2 + 1]!
-    const ang = Math.random() * Math.PI * 2
-    const up = Math.random() * 0.6 + 0.2
-    next.push({
-      hx: x - W / 2 + (Math.random() - 0.5) * 2,
-      hy: H / 2 - y + (Math.random() - 0.5) * 2,
-      dx: Math.cos(ang) * up,
-      dy: Math.sin(ang) * up + (Math.random() - 0.5) * 0.6,
-      seed: Math.random(),
-      speed: 0.4 + Math.random() * 0.7,
-      amp: 0.5 + Math.random() * 2.4,
-      delay: Math.random() * 0.42,
-      size: 0.6 + Math.random() * 0.9,
-      tone: Math.random()
-    })
-  }
-
-  particles = next
-  count = next.length
-  drawX = new Float32Array(count)
-  drawY = new Float32Array(count)
-  drawA = new Float32Array(count)
-  drawS = new Float32Array(count)
-
-  if (reduced) {
-    reveal = 1
-    draw(performance.now(), 16)
+function resize() {
+  if (!gl || !canvasEl.value) return
+  const el = holder.value
+  if (!el) return
+  W = Math.max(1, el.clientWidth)
+  H = Math.max(1, el.clientHeight)
+  const cw = Math.floor(W * dpr)
+  const ch = Math.floor(H * dpr)
+  if (canvasEl.value.width !== cw || canvasEl.value.height !== ch) {
+    canvasEl.value.width = cw
+    canvasEl.value.height = ch
+    gl.viewport(0, 0, cw, ch)
+    gl.uniform2f(uRes, cw, ch)
   }
 }
 
-function pushTrail(clientX: number, clientY: number) {
+function draw(time: number, dt: number) {
+  if (!gl || !program) return
+  const t = (time - start) / 1000
+  const step = Math.min(3, Math.max(0.25, dt / 16.7))
+
+  if (loaded.value && !reduced) {
+    if (!revealStartAt) revealStartAt = time + 220
+    if (time > revealStartAt) {
+      const p = Math.min(1, (time - revealStartAt) / 1500)
+      reveal = p * p * (3 - 2 * p)
+    }
+  }
+  if (reduced) reveal = 1
+
+  const target = Math.min(1, (window.scrollY || 0) / Math.max(1, window.innerHeight * 0.92))
+  dissolve += (target - dissolve) * Math.min(1, dt / 130)
+  scrollBoost *= Math.pow(0.86, step)
+  const erodeAmt = Math.min(1, dissolve + scrollBoost * 0.35)
+
+  pointer.x += (pointer.tx - pointer.x) * (1 - Math.pow(0.86, step))
+  pointer.y += (pointer.ty - pointer.y) * (1 - Math.pow(0.86, step))
+  pointer.amt += (pointer.targetAmt - pointer.amt) * (1 - Math.pow(0.9, step))
+  clickStrength = Math.max(0, clickStrength - dt / 700)
+
+  gl.uniform1f(uTime, t)
+  gl.uniform1f(uReveal, reveal)
+  gl.uniform1f(uDissolve, erodeAmt)
+  gl.uniform2f(uPointer, pointer.x, pointer.y)
+  gl.uniform1f(uPointerAmt, pointer.amt)
+  gl.uniform3f(uClick, clickPos.x, clickPos.y, clickStrength)
+  gl.drawArrays(gl.TRIANGLES, 0, 6)
+}
+
+function toUv(clientX: number, clientY: number) {
   const el = holder.value
-  if (!el) return
-  const rect = el.getBoundingClientRect()
-  const lx = clientX - rect.left
-  const ly = clientY - rect.top
-  if (lx < -60 || ly < -60 || lx > rect.width + 60 || ly > rect.height + 60) return
-
-  const now = performance.now()
-  if (now - lastTrailAt < 13) return
-  lastTrailAt = now
-
-  const wx = lx - rect.width / 2
-  const wy = rect.height / 2 - ly
-  trailHead = (trailHead + 1) % TRAIL
-  const point = trail[trailHead]!
-  point.x = wx
-  point.y = wy
-  point.life = 1
+  if (!el) return null
+  const r = el.getBoundingClientRect()
+  if (r.width < 1 || r.height < 1) return null
+  return { x: (clientX - r.left) / r.width, y: 1 - (clientY - r.top) / r.height }
 }
 
 function onPointerMove(e: PointerEvent) {
   if (!visible) return
-  pushTrail(e.clientX, e.clientY)
+  const uv = toUv(e.clientX, e.clientY)
+  if (!uv) return
+  const inside = uv.x > -0.05 && uv.x < 1.05 && uv.y > -0.05 && uv.y < 1.05
+  pointer.tx = uv.x
+  pointer.ty = uv.y
+  pointer.targetAmt = inside ? 1 : 0
+}
+
+function onPointerLeave() {
+  pointer.targetAmt = 0
+}
+
+function onPointerDown(e: PointerEvent) {
+  const uv = toUv(e.clientX, e.clientY)
+  if (!uv || !visible) return
+  if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1) return
+  clickPos.x = uv.x
+  clickPos.y = uv.y
+  clickStrength = 1
 }
 
 function onScroll() {
-  scrollY = window.scrollY || 0
-  const delta = Math.abs(scrollY - lastScroll)
-  lastScroll = scrollY
+  const y = window.scrollY || 0
+  const delta = Math.abs(y - lastScroll)
+  lastScroll = y
   if (delta < 40) scrollBoost = Math.max(scrollBoost, Math.min(delta / 90, 1))
-}
-
-function draw(now: number, dt: number) {
-  if (!ctx) return
-
-  const t = (now - start) / 1000
-  const step = dt / 16.7
-
-  if (loaded.value && !reduced) reveal = Math.min(1, reveal + dt / 900)
-
-  const target = reduced ? 0 : Math.min(1, scrollY / Math.max(1, viewportH * 0.92))
-  dissolve += (target - dissolve) * Math.min(1, dt / 120)
-  scrollBoost *= Math.pow(0.86, step)
-  if (scrollBoost < 0.001) scrollBoost = 0
-
-  for (const p of trail) p.life *= Math.pow(0.9, step)
-
-  ctx.clearRect(0, 0, W, H)
-  if (!count) return
-
-  const activeTrails: TrailPoint[] = []
-  for (const p of trail) if (p.life > 0.01) activeTrails.push(p)
-
-  const scrollFade = 1 - dissolve * 0.82
-
-  for (let i = 0; i < count; i++) {
-    const p = particles[i]!
-    const progRaw = Math.max(0, Math.min(1, (reveal - p.delay) / 0.58))
-    const prog = 1 - Math.pow(1 - progRaw, 3)
-    if (prog <= 0) {
-      drawA[i] = 0
-      continue
-    }
-
-    const scatter = 26 + p.tone * 300
-    let x = p.hx + p.dx * scatter * (1 - prog)
-    let y = p.hy + p.dy * scatter * (1 - prog)
-
-    const drift = t * p.speed
-    x += Math.sin(drift + p.seed * 6.2831) * p.amp * (0.35 + prog * 0.65)
-    y += Math.cos(drift * 1.17 + p.seed * 8) * p.amp * 0.8 * (0.35 + prog * 0.65)
-
-    for (const point of activeTrails) {
-      const ddx = x - point.x
-      const ddy = y - point.y
-      const d2 = ddx * ddx + ddy * ddy
-      if (d2 < 8100 && d2 > 0.0001) {
-        const d = Math.sqrt(d2)
-        const force = (1 - d / 90) * point.life
-        const push = (force * 38) / d
-        x += ddx * push
-        y += ddy * push
-      }
-    }
-
-    const burst = dissolve + scrollBoost * 0.55
-    x += p.dx * burst * (70 + p.tone * 240)
-    y += p.dy * burst * (70 + p.tone * 240)
-
-    drawX[i] = x
-    drawY[i] = y
-    drawA[i] = (0.52 + p.tone * 0.48) * prog * scrollFade
-    drawS[i] = p.size * (0.35 + prog * 0.65) * 2.1
-  }
-
-  const alphas = [0.28, 0.58, 0.92]
-  ctx.fillStyle = 'rgb(241, 248, 244)'
-
-  for (let bucket = 0; bucket < 3; bucket++) {
-    ctx.globalAlpha = alphas[bucket]!
-    for (let i = 0; i < count; i++) {
-      const a = drawA[i]!
-      const b = a < 0.3 ? 0 : a < 0.62 ? 1 : 2
-      if (b !== bucket || a <= 0.02) continue
-      const s = drawS[i]!
-      ctx.fillRect(drawX[i]! - s / 2, drawY[i]! - s / 2, s, s)
-    }
-  }
-
-  ctx.globalAlpha = 1
 }
 
 function scheduleRebuild() {
   if (resizeTimer) clearTimeout(resizeTimer)
   resizeTimer = setTimeout(() => {
-    buildParticles()
-  }, 220)
+    buildTexture()
+  }, 200)
 }
 
 function onResize() {
-  viewportH = window.innerHeight || 1
+  pointer.targetAmt = 0
   scheduleRebuild()
 }
 
@@ -299,29 +305,80 @@ useFrameLoop(
 
 onMounted(async () => {
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  viewportH = window.innerHeight || 1
-  scrollY = window.scrollY || 0
-  lastScroll = scrollY
   const el = canvasEl.value
   if (!el) {
     failed.value = true
     return
   }
 
+  gl = el.getContext('webgl', {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'high-performance'
+  })
+  if (!gl) {
+    failed.value = true
+    return
+  }
+
+  const vs = compile(gl.VERTEX_SHADER, vertexSource)
+  const fs = compile(gl.FRAGMENT_SHADER, fragmentSource)
+  if (!vs || !fs) {
+    failed.value = true
+    return
+  }
+
+  program = gl.createProgram()
+  if (!program) {
+    failed.value = true
+    return
+  }
+  gl.attachShader(program, vs)
+  gl.attachShader(program, fs)
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    failed.value = true
+    return
+  }
+  gl.useProgram(program)
+
+  buffer = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
+  const pos = gl.getAttribLocation(program, 'aPos')
+  gl.enableVertexAttribArray(pos)
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
+
+  uRes = gl.getUniformLocation(program, 'uRes')
+  uTime = gl.getUniformLocation(program, 'uTime')
+  uReveal = gl.getUniformLocation(program, 'uReveal')
+  uDissolve = gl.getUniformLocation(program, 'uDissolve')
+  uPointer = gl.getUniformLocation(program, 'uPointer')
+  uPointerAmt = gl.getUniformLocation(program, 'uPointerAmt')
+  uClick = gl.getUniformLocation(program, 'uClick')
+
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+
   try {
     await Promise.race([
-      document.fonts?.load('600 120px "General Sans"'),
+      document.fonts?.load('700 120px "General Sans"'),
       new Promise((resolve) => setTimeout(resolve, 1500))
     ])
   } catch {
-    /* the fallback face is fine */
+    /* fallback face is fine */
   }
 
-  buildParticles()
+  buildTexture()
   start = performance.now()
   if (reduced) {
     reveal = 1
-    draw(start, 16)
+    gl.uniform1f(uReveal, 1)
+    gl.uniform2f(uRes, canvasEl.value.width, canvasEl.value.height)
+    gl.drawArrays(gl.TRIANGLES, 0, 6)
   }
 
   const holderEl = holder.value
@@ -335,9 +392,23 @@ onMounted(async () => {
     observer.observe(holderEl)
   }
 
-  window.addEventListener('pointermove', onPointerMove, { passive: true })
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onResize)
+  if (!reduced) {
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    holderEl?.addEventListener('pointerleave', onPointerLeave)
+
+    const nuxtApp = useNuxtApp() as any
+    const lenis = nuxtApp.$lenis
+    if (lenis?.on) {
+      const handler = ({ velocity }: { velocity: number }) => {
+        scrollBoost = Math.max(scrollBoost, Math.min(Math.abs(velocity) / 45, 1))
+      }
+      lenis.on('scroll', handler)
+    }
+  }
+
   document.fonts?.ready.then(() => scheduleRebuild())
 })
 
@@ -345,11 +416,20 @@ onBeforeUnmount(() => {
   if (resizeTimer) clearTimeout(resizeTimer)
   observer?.disconnect()
   window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerdown', onPointerDown)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
-  particles = []
-  count = 0
-  ctx = null
+  holder.value?.removeEventListener('pointerleave', onPointerLeave)
+  if (gl) {
+    if (texture) gl.deleteTexture(texture)
+    if (program) gl.deleteProgram(program)
+    if (buffer) gl.deleteBuffer(buffer)
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+  gl = null
+  program = null
+  buffer = null
+  texture = null
 })
 </script>
 
