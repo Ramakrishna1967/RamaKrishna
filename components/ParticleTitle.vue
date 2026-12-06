@@ -8,16 +8,18 @@ const loaded = useState('loaded', () => false)
 
 let gl: WebGLRenderingContext | null = null
 let program: WebGLProgram | null = null
-let buffer: WebGLBuffer | null = null
-let texture: WebGLTexture | null = null
+let buffers: WebGLBuffer[] = []
+let count = 0
 
 let uRes: WebGLUniformLocation | null = null
+let uDpr: WebGLUniformLocation | null = null
 let uTime: WebGLUniformLocation | null = null
 let uReveal: WebGLUniformLocation | null = null
 let uDissolve: WebGLUniformLocation | null = null
 let uPointer: WebGLUniformLocation | null = null
 let uPointerAmt: WebGLUniformLocation | null = null
 let uClick: WebGLUniformLocation | null = null
+let uSize: WebGLUniformLocation | null = null
 
 let start = 0
 let W = 1
@@ -34,91 +36,84 @@ let observer: IntersectionObserver | null = null
 let reduced = false
 let visible = true
 
-const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, amt: 0, targetAmt: 0 }
-const clickPos = { x: 0.5, y: 0.5 }
+const pointer = { x: 0, y: 0, tx: 0, ty: 0, amt: 0, targetAmt: 0 }
+const clickPos = { x: 0, y: 0 }
+
+const CAP_DESKTOP = 60000
+const CAP_MOBILE = 30000
 
 const vertexSource = `
 attribute vec2 aPos;
-void main() {
-  gl_Position = vec4(aPos, 0.0, 1.0);
-}
-`
+attribute vec3 aRand;
+attribute float aSeed;
+attribute float aScale;
 
-const fragmentSource = `
-precision highp float;
-
-uniform sampler2D uTex;
 uniform vec2 uRes;
+uniform float uDpr;
 uniform float uTime;
 uniform float uReveal;
 uniform float uDissolve;
 uniform vec2 uPointer;
 uniform float uPointerAmt;
 uniform vec3 uClick;
+uniform float uSize;
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = hash(i);
-  float b = hash(i + vec2(1.0, 0.0));
-  float c = hash(i + vec2(0.0, 1.0));
-  float d = hash(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float amp = 0.55;
-  for (int i = 0; i < 4; i++) {
-    v += amp * noise(p);
-    p = p * 2.03 + vec2(19.7, 7.3);
-    amp *= 0.5;
-  }
-  return v;
-}
+varying float vAlpha;
 
 void main() {
-  vec2 uv = gl_FragCoord.xy / uRes;
-  float a = texture2D(uTex, uv).a;
-  if (a <= 0.002) {
-    gl_FragColor = vec4(0.0);
-    return;
-  }
+  vec2 pos = aPos;
 
-  float aspect = uRes.x / max(uRes.y, 1.0);
+  // staggered assemble from scattered space
+  float delay = aSeed * 0.35;
+  float prog = clamp((uReveal - delay) / 0.65, 0.0, 1.0);
+  prog = 1.0 - pow(1.0 - prog, 3.0);
 
-  float n = fbm(uv * vec2(4.1 * aspect, 4.1) + vec2(uTime * 0.045, -uTime * 0.032));
-  float speck = noise(gl_FragCoord.xy * 0.62 + fract(uTime * 0.6) * 97.0);
-  float field = n * 0.6 + speck * 0.4;
+  vec2 scatter = pos + (vec2(aRand.x, aRand.y) - 0.5) * 2.0 * (60.0 + aRand.z * 260.0);
+  pos = mix(scatter, pos, prog);
 
-  float erode = (1.0 - uReveal) * 1.3 + uDissolve * 1.4;
-  erode += 0.045 * (0.5 + 0.5 * sin(uTime * 0.42 + n * 4.2));
+  // faint idle shimmer — enough to feel alive, small enough to stay solid
+  float t = uTime * (0.5 + aRand.y * 0.9);
+  pos.x += sin(t + aSeed * 6.2831) * (0.25 + aRand.z * 0.85) * prog;
+  pos.y += cos(t * 1.13 + aSeed * 9.0) * (0.25 + aRand.x * 0.85) * prog;
 
-  vec2 pd = (uv - uPointer) * vec2(aspect, 1.0);
-  erode += exp(-dot(pd, pd) * 24.0) * 0.75 * uPointerAmt;
+  // pointer: local push + swirl
+  vec2 d = pos - uPointer;
+  float dist = length(d);
+  float force = smoothstep(150.0, 0.0, dist) * uPointerAmt;
+  vec2 dir = normalize(d + vec2(0.0001));
+  pos += dir * force * 44.0;
+  pos += vec2(-dir.y, dir.x) * force * 26.0;
 
-  vec2 cd = (uv - uClick.xy) * vec2(aspect, 1.0);
-  float ring = exp(-pow(length(cd) - 0.10 * (1.0 - uClick.z), 2.0) * 220.0) * uClick.z;
-  erode += ring * 1.15;
+  // click: radial burst from the click point
+  vec2 cd = pos - uClick.xy;
+  vec2 cdir = normalize(cd + vec2(0.0001));
+  pos += cdir * uClick.z * (60.0 + aRand.z * 160.0);
+  pos += vec2(-cdir.y, cdir.x) * uClick.z * 26.0;
 
-  float mask = smoothstep(erode - 0.05, erode + 0.05, field);
-  float alpha = a * mask;
-  if (alpha <= 0.002) {
-    gl_FragColor = vec4(0.0);
-    return;
-  }
+  // scroll dissolve: scatter outward and drift down
+  pos += (vec2(aRand.x, aRand.y) - 0.5) * 2.0 * uDissolve * (50.0 + aRand.z * 220.0);
+  pos.y -= uDissolve * (18.0 + aRand.x * 54.0);
 
-  float grain = hash(gl_FragCoord.xy + fract(uTime) * 311.0);
-  vec3 col = vec3(0.975, 0.995, 0.985) * (0.92 + grain * 0.14);
+  vec2 clip = pos / (uRes * 0.5);
+  gl_Position = vec4(clip, 0.0, 1.0);
 
-  gl_FragColor = vec4(col, alpha);
+  float twinkle = 0.9 + 0.1 * sin(uTime * 2.1 + aSeed * 41.0);
+  vAlpha = (0.78 + aRand.y * 0.22) * prog * (1.0 - uDissolve * 0.85) * twinkle;
+
+  gl_PointSize = uSize * uDpr * aScale * (0.72 + prog * 0.5) * (1.0 + uDissolve * 0.5);
+}
+`
+
+const fragmentSource = `
+precision highp float;
+varying float vAlpha;
+
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float d = length(c);
+  if (d > 0.5) discard;
+  float a = smoothstep(0.5, 0.34, d) * vAlpha;
+  gl_FragColor = vec4(0.975, 0.995, 0.985, a);
 }
 `
 
@@ -145,8 +140,15 @@ function fitText(ctx: CanvasRenderingContext2D, lines: string[], maxWidth: numbe
   return Math.min((maxWidth / widest) * probe, maxSize)
 }
 
-function buildTexture() {
+function disposeBuffers() {
   if (!gl) return
+  for (const b of buffers) gl.deleteBuffer(b)
+  buffers = []
+  count = 0
+}
+
+function buildParticles() {
+  if (!gl || !program) return
   const el = holder.value
   if (!el) return
 
@@ -156,16 +158,16 @@ function buildTexture() {
 
   const mobile = W < 760
   const lines = mobile ? ['RAMA', 'KRISHNA'] : ['RAMA KRISHNA']
+
   const off = document.createElement('canvas')
-  off.width = Math.floor(W * dpr)
-  off.height = Math.floor(H * dpr)
-  const ctx = off.getContext('2d')
+  off.width = Math.floor(W)
+  off.height = Math.floor(H)
+  const ctx = off.getContext('2d', { willReadFrequently: true })
   if (!ctx) {
     failed.value = true
     return
   }
 
-  ctx.scale(dpr, dpr)
   ctx.clearRect(0, 0, W, H)
   ctx.fillStyle = '#ffffff'
   ctx.textAlign = 'center'
@@ -183,20 +185,77 @@ function buildTexture() {
     ctx.fillText(line, W / 2, H / 2 - total / 2 + i * lineHeight)
   })
 
-  if (!texture) texture = gl.createTexture()
-  if (!texture) {
+  const data = ctx.getImageData(0, 0, off.width, off.height).data
+  const coords: number[] = []
+  for (let y = 0; y < off.height; y++) {
+    for (let x = 0; x < off.width; x++) {
+      if (data[(y * off.width + x) * 4 + 3] > 96) coords.push(x, y)
+    }
+  }
+
+  const rawCount = Math.floor(coords.length / 2)
+  if (!rawCount) {
     failed.value = true
     return
   }
-  gl.bindTexture(gl.TEXTURE_2D, texture)
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+
+  const cap = mobile ? CAP_MOBILE : CAP_DESKTOP
+  const n = Math.min(rawCount, cap)
+  const stride = rawCount / n
+
+  const posArr = new Float32Array(n * 2)
+  const randArr = new Float32Array(n * 3)
+  const seedArr = new Float32Array(n)
+  const scaleArr = new Float32Array(n)
+
+  for (let k = 0; k < n; k++) {
+    const i = Math.min(rawCount - 1, Math.floor(k * stride))
+    const x = coords[i * 2]!
+    const y = coords[i * 2 + 1]!
+    posArr[k * 2] = x - W / 2 + (Math.random() - 0.5) * 1.6
+    posArr[k * 2 + 1] = H / 2 - y + (Math.random() - 0.5) * 1.6
+    randArr[k * 3] = Math.random()
+    randArr[k * 3 + 1] = Math.random()
+    randArr[k * 3 + 2] = Math.random()
+    seedArr[k] = Math.random()
+    scaleArr[k] = 0.8 + Math.random() * 0.4
+  }
+
+  disposeBuffers()
+
+  const attrs: Array<{ name: string; data: Float32Array; size: number }> = [
+    { name: 'aPos', data: posArr, size: 2 },
+    { name: 'aRand', data: randArr, size: 3 },
+    { name: 'aSeed', data: seedArr, size: 1 },
+    { name: 'aScale', data: scaleArr, size: 1 }
+  ]
+
+  for (const attr of attrs) {
+    const buf = gl.createBuffer()
+    if (!buf) {
+      failed.value = true
+      return
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+    gl.bufferData(gl.ARRAY_BUFFER, attr.data, gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(program, attr.name)
+    if (loc >= 0) {
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, attr.size, gl.FLOAT, false, 0, 0)
+    }
+    buffers.push(buf)
+  }
+  count = n
+
+  gl.uniform1f(uSize, mobile ? 3.0 : 3.3)
 
   resize()
+
+  if (reduced) {
+    reveal = 1
+    dissolve = 0
+    draw(performance.now(), 16.7)
+  }
 }
 
 function resize() {
@@ -211,12 +270,13 @@ function resize() {
     canvasEl.value.width = cw
     canvasEl.value.height = ch
     gl.viewport(0, 0, cw, ch)
-    gl.uniform2f(uRes, cw, ch)
   }
+  gl.uniform2f(uRes, W, H)
+  gl.uniform1f(uDpr, dpr)
 }
 
 function draw(time: number, dt: number) {
-  if (!gl || !program) return
+  if (!gl || !program || !count) return
   const t = (time - start) / 1000
   const step = Math.min(3, Math.max(0.25, dt / 16.7))
 
@@ -232,7 +292,7 @@ function draw(time: number, dt: number) {
   const target = Math.min(1, (window.scrollY || 0) / Math.max(1, window.innerHeight * 0.92))
   dissolve += (target - dissolve) * Math.min(1, dt / 130)
   scrollBoost *= Math.pow(0.86, step)
-  const erodeAmt = Math.min(1, dissolve + scrollBoost * 0.35)
+  const dis = Math.min(1, dissolve + scrollBoost * 0.35)
 
   pointer.x += (pointer.tx - pointer.x) * (1 - Math.pow(0.86, step))
   pointer.y += (pointer.ty - pointer.y) * (1 - Math.pow(0.86, step))
@@ -241,29 +301,38 @@ function draw(time: number, dt: number) {
 
   gl.uniform1f(uTime, t)
   gl.uniform1f(uReveal, reveal)
-  gl.uniform1f(uDissolve, erodeAmt)
+  gl.uniform1f(uDissolve, dis)
   gl.uniform2f(uPointer, pointer.x, pointer.y)
   gl.uniform1f(uPointerAmt, pointer.amt)
   gl.uniform3f(uClick, clickPos.x, clickPos.y, clickStrength)
-  gl.drawArrays(gl.TRIANGLES, 0, 6)
+
+  gl.clear(gl.COLOR_BUFFER_BIT)
+  gl.drawArrays(gl.POINTS, 0, count)
 }
 
-function toUv(clientX: number, clientY: number) {
+function toLocal(clientX: number, clientY: number) {
   const el = holder.value
   if (!el) return null
   const r = el.getBoundingClientRect()
   if (r.width < 1 || r.height < 1) return null
-  return { x: (clientX - r.left) / r.width, y: 1 - (clientY - r.top) / r.height }
+  return {
+    x: clientX - r.left - r.width / 2,
+    y: r.height / 2 - (clientY - r.top),
+    inside:
+      clientX >= r.left - 40 &&
+      clientX <= r.right + 40 &&
+      clientY >= r.top - 40 &&
+      clientY <= r.bottom + 40
+  }
 }
 
 function onPointerMove(e: PointerEvent) {
   if (!visible) return
-  const uv = toUv(e.clientX, e.clientY)
-  if (!uv) return
-  const inside = uv.x > -0.05 && uv.x < 1.05 && uv.y > -0.05 && uv.y < 1.05
-  pointer.tx = uv.x
-  pointer.ty = uv.y
-  pointer.targetAmt = inside ? 1 : 0
+  const p = toLocal(e.clientX, e.clientY)
+  if (!p) return
+  pointer.tx = p.x
+  pointer.ty = p.y
+  pointer.targetAmt = p.inside ? 1 : 0
 }
 
 function onPointerLeave() {
@@ -271,11 +340,10 @@ function onPointerLeave() {
 }
 
 function onPointerDown(e: PointerEvent) {
-  const uv = toUv(e.clientX, e.clientY)
-  if (!uv || !visible) return
-  if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1) return
-  clickPos.x = uv.x
-  clickPos.y = uv.y
+  const p = toLocal(e.clientX, e.clientY)
+  if (!p || !visible || !p.inside) return
+  clickPos.x = p.x
+  clickPos.y = p.y
   clickStrength = 1
 }
 
@@ -289,12 +357,13 @@ function onScroll() {
 function scheduleRebuild() {
   if (resizeTimer) clearTimeout(resizeTimer)
   resizeTimer = setTimeout(() => {
-    buildTexture()
+    buildParticles()
   }, 200)
 }
 
 function onResize() {
   pointer.targetAmt = 0
+  resize()
   scheduleRebuild()
 }
 
@@ -345,23 +414,19 @@ onMounted(async () => {
   }
   gl.useProgram(program)
 
-  buffer = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
-  const pos = gl.getAttribLocation(program, 'aPos')
-  gl.enableVertexAttribArray(pos)
-  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
-
   uRes = gl.getUniformLocation(program, 'uRes')
+  uDpr = gl.getUniformLocation(program, 'uDpr')
   uTime = gl.getUniformLocation(program, 'uTime')
   uReveal = gl.getUniformLocation(program, 'uReveal')
   uDissolve = gl.getUniformLocation(program, 'uDissolve')
   uPointer = gl.getUniformLocation(program, 'uPointer')
   uPointerAmt = gl.getUniformLocation(program, 'uPointerAmt')
   uClick = gl.getUniformLocation(program, 'uClick')
+  uSize = gl.getUniformLocation(program, 'uSize')
 
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+  gl.clearColor(0, 0, 0, 0)
 
   try {
     await Promise.race([
@@ -372,14 +437,8 @@ onMounted(async () => {
     /* fallback face is fine */
   }
 
-  buildTexture()
   start = performance.now()
-  if (reduced) {
-    reveal = 1
-    gl.uniform1f(uReveal, 1)
-    gl.uniform2f(uRes, canvasEl.value.width, canvasEl.value.height)
-    gl.drawArrays(gl.TRIANGLES, 0, 6)
-  }
+  buildParticles()
 
   const holderEl = holder.value
   if (holderEl && 'IntersectionObserver' in window) {
@@ -421,15 +480,12 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
   holder.value?.removeEventListener('pointerleave', onPointerLeave)
   if (gl) {
-    if (texture) gl.deleteTexture(texture)
+    disposeBuffers()
     if (program) gl.deleteProgram(program)
-    if (buffer) gl.deleteBuffer(buffer)
     gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
   gl = null
   program = null
-  buffer = null
-  texture = null
 })
 </script>
 
