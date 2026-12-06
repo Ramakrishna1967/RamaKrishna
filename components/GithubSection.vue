@@ -120,7 +120,7 @@ const busiestLabel = computed(() => {
     <div class="gh-head">
       <h2 class="meta">GITHUB</h2>
       <p class="meta gh-head__note">Open by default</p>
-      <p class="meta gh-head__index" aria-hidden="true">/04</p>
+      <p class="meta gh-head__index" aria-hidden="true">/05</p>
     </div>
 
     <div class="gh-body">

@@ -33,6 +33,7 @@ export const profile = {
 
 export const nav = [
   { label: 'About', href: '#about' },
+  { label: 'SHADOW', href: '#shadow' },
   { label: 'Projects', href: '#cases' },
   { label: 'GitHub', href: '#github' },
   { label: 'Services', href: '#services' },
@@ -58,7 +59,7 @@ export const about = {
   reelRange: '(2024 \u2014 2026)',
   reelCta: 'Play full showreel',
   focus: {
-    indicator: '/03',
+    indicator: '/02',
     label: 'FOCUS',
     paragraphs: [
       'I take full ownership of the technical side from first prototype to production. Getting involved early means pressure-testing the idea, working through constraints, and making the decisions that keep the build aligned with reality.',
@@ -74,6 +75,18 @@ export const about = {
       { label: 'Real-time', value: 'CrowdFlow \u2014 F1 crowd safety', year: '2025' }
     ]
   }
+}
+
+export const shadow = {
+  indicator: '/03',
+  kicker: 'PRODUCT / 2026',
+  title: 'SHADOW',
+  headline: 'An agent on your PC.',
+  body: 'SHADOW plans, asks, acts and reports across your desktop \u2014 local-first, your keys.',
+  storeCta: 'Get it on Microsoft Store',
+  siteCta: 'shadowagents.online',
+  chips: ['WINDOWS', 'LOCAL-FIRST', 'SHIPPED ON MICROSOFT STORE'],
+  foot: 'LOCAL-FIRST \u00b7 YOUR KEYS'
 }
 
 export const marquee = [
@@ -287,7 +300,7 @@ export const team = {
 }
 
 export const footer = {
-  indicator: '/07',
+  indicator: '/08',
   label: 'CONTACT',
   brand: 'RAMA KRISHNA',
   heading: ['Got a project in mind?', 'Let\u2019s build it together.'],
@@ -295,6 +308,7 @@ export const footer = {
   nav: [
     { label: 'Intro', href: '#hero' },
     { label: 'About', href: '#about' },
+    { label: 'SHADOW', href: '#shadow' },
     { label: 'Projects', href: '#cases' },
     { label: 'GitHub', href: '#github' },
     { label: 'Services', href: '#services' },

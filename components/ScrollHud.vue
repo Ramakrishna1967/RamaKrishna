@@ -2,11 +2,12 @@
 const SECTIONS = [
   { id: 'hero', label: 'Intro', index: '01' },
   { id: 'about', label: 'About', index: '02' },
-  { id: 'cases', label: 'Projects', index: '03' },
-  { id: 'github', label: 'GitHub', index: '04' },
-  { id: 'services', label: 'Services', index: '05' },
-  { id: 'team', label: 'Team', index: '06' },
-  { id: 'contact', label: 'Contact', index: '07' }
+  { id: 'shadow', label: 'SHADOW', index: '03' },
+  { id: 'cases', label: 'Projects', index: '04' },
+  { id: 'github', label: 'GitHub', index: '05' },
+  { id: 'services', label: 'Services', index: '06' },
+  { id: 'team', label: 'Team', index: '07' },
+  { id: 'contact', label: 'Contact', index: '08' }
 ]
 
 const active = ref(SECTIONS[0]!)

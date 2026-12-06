@@ -29,7 +29,7 @@ const tones = ['rama', 'shadow', 'open']
 
     <div class="team-content">
       <div class="team-top">
-        <p class="meta">/06</p>
+        <p class="meta">/07</p>
         <p class="meta team-top__label">RAMA KRISHNA</p>
         <h2 class="meta team-top__title">THE TEAM</h2>
       </div>

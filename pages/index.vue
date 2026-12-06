@@ -2,6 +2,7 @@
   <main id="main">
     <HeroSection />
     <AboutSection />
+    <ShadowSection />
     <CasesSection />
     <GithubSection />
     <ServicesSection />
