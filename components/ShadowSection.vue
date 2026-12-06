@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { profile, shadow } from '~/data/content'
 
+const sectionEl = ref<HTMLElement | null>(null)
 const stage = ref<HTMLDivElement | null>(null)
 const sceneEl = ref<HTMLCanvasElement | null>(null)
 const active = ref(false)
+const beatIndex = ref(0)
 
 let ctx: CanvasRenderingContext2D | null = null
 let W = 1
@@ -12,20 +14,81 @@ let dpr = 1
 let start = 0
 let visible = true
 let reduced = false
+let progress = 0
+let lastBeat = -1
 let observer: IntersectionObserver | null = null
 let resizeTimer: ReturnType<typeof setTimeout> | null = null
 
 const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
+const cursor = { x: 0, y: 0, init: false }
+const ripple = { x: 0, y: 0, strength: 0 }
 
-const tools = [
-  { label: 'TERMINAL', angle: -0.42, ring: 1.02 },
-  { label: 'FILES', angle: 0.82, ring: 0.94 },
-  { label: 'BROWSER', angle: 2.02, ring: 1.07 },
-  { label: 'CALENDAR', angle: 3.18, ring: 0.96 },
-  { label: 'SLIDES', angle: 4.36, ring: 1.03 }
-]
+const agents = [
+  { label: 'AGENT 01', role: 'RESEARCH', angle: 0.2, ring: 0.72, tools: ['BROWSER', 'FILES'] },
+  { label: 'AGENT 02', role: 'BUILD', angle: 2.3, ring: 1.0, tools: ['TERMINAL', 'FILES'] },
+  { label: 'AGENT 03', role: 'OPS', angle: 4.4, ring: 0.8, tools: ['CALENDAR', 'SLIDES'] }
+] as const
+
+const terminalScripts = [
+  {
+    title: 'shadow — deploy',
+    lines: [
+      '> shadow.deploy("research-agent")',
+      '  provisioning tools …',
+      '  agent online · local',
+      '> shadow.deploy("build-agent")',
+      '  agent online · local'
+    ],
+    left: 'MULTI-AGENT',
+    right: 'DEPLOYING'
+  },
+  {
+    title: 'shadow — customize',
+    lines: [
+      '> shadow.customize("research-agent")',
+      '  tools: browser, files',
+      '  policy: local-first',
+      '  scope: desktop',
+      '✓ agent configured'
+    ],
+    left: 'LOCAL-FIRST',
+    right: 'CONFIGURED'
+  },
+  {
+    title: 'shadow — run',
+    lines: [
+      '> shadow.run("build-agent")',
+      '  reading screen …',
+      '  writing 6 slides',
+      '  agents in parallel: 3',
+      '  syncing results …'
+    ],
+    left: '3 AGENTS',
+    right: 'RUNNING'
+  },
+  {
+    title: 'shadow — report',
+    lines: [
+      '> shadow.report()',
+      '  research-agent ✓ done',
+      '  build-agent ✓ done',
+      '  ops-agent ✓ done',
+      '✓ 3 agents · report ready'
+    ],
+    left: 'LOCAL-FIRST',
+    right: 'DONE'
+  }
+] as const
 
 const cycle = 13
+
+function clamp(value: number, min = 0, max = 1) {
+  return Math.max(min, Math.min(max, value))
+}
+
+function easeOutCubic(x: number) {
+  return 1 - Math.pow(1 - x, 3)
+}
 
 function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   const radius = Math.min(r, w / 2, h / 2)
@@ -38,38 +101,66 @@ function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number,
   c.closePath()
 }
 
-function nodePositions(t: number, cx: number, cy: number, rx: number, ry: number) {
-  return tools.map((tool, i) => {
-    const angle = tool.angle + t * (0.105 + i * 0.006)
+function readProgress() {
+  if (reduced) return 1
+  const el = sectionEl.value
+  if (!el) return 0
+  const r = el.getBoundingClientRect()
+  const vh = window.innerHeight || 1
+  const total = Math.max(1, r.height - vh)
+  return clamp(-r.top / total)
+}
+
+function beatLocal(value: number) {
+  const float = value * shadow.beats.length
+  const beat = Math.min(shadow.beats.length - 1, Math.floor(float))
+  return { beat, local: clamp(float - beat) }
+}
+
+function statusFor(value: number) {
+  if (value < 0.26) return { label: 'ONLINE', color: 'rgba(238, 243, 239, 0.55)' }
+  if (value < 0.51) return { label: 'READY', color: 'rgba(159, 230, 217, 0.82)' }
+  if (value < 0.76) return { label: 'RUNNING', color: 'rgba(216, 255, 247, 0.95)' }
+  return { label: 'DONE', color: 'rgba(159, 230, 217, 0.95)' }
+}
+
+function agentPositions(t: number, cx: number, cy: number, rx: number, ry: number, mobile: boolean) {
+  const list = mobile ? agents.slice(0, 2) : agents
+  return list.map((agent, i) => {
+    const spawnStart = 0.03 + i * 0.07
+    const spawn = easeOutCubic(clamp((progress - spawnStart) / 0.15))
+    const orbit = agent.angle + t * (0.07 + i * 0.01)
+    const radius = agent.ring * (0.55 + 0.45 * spawn)
     return {
-      ...tool,
-      x: cx + Math.cos(angle) * rx * tool.ring,
-      y: cy + Math.sin(angle) * ry * tool.ring,
-      depth: 0.5 + 0.5 * Math.sin(angle)
+      ...agent,
+      spawn,
+      x: cx + Math.cos(orbit) * rx * radius * spawn,
+      y: cy + Math.sin(orbit) * ry * radius * spawn,
+      depth: 0.5 + 0.5 * Math.sin(orbit)
     }
   })
 }
 
-function drawCore(t: number, cx: number, cy: number, scale: number, mobile: boolean) {
+function drawOrchestrator(t: number, cx: number, cy: number, scale: number, mobile: boolean, deployed: number) {
   if (!ctx) return
-  const r = scale * (mobile ? 0.043 : 0.036)
+  const r = scale * (mobile ? 0.034 : 0.026)
   const pulse = 0.5 + 0.5 * Math.sin(t * 1.5)
 
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
 
-  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 4.4)
-  glow.addColorStop(0, 'rgba(216, 255, 247, 0.46)')
-  glow.addColorStop(0.24, 'rgba(159, 230, 217, 0.16)')
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 4.6)
+  glow.addColorStop(0, 'rgba(216, 255, 247, 0.5)')
+  glow.addColorStop(0.24, 'rgba(159, 230, 217, 0.17)')
   glow.addColorStop(1, 'rgba(159, 230, 217, 0)')
   ctx.fillStyle = glow
   ctx.beginPath()
-  ctx.arc(cx, cy, r * 4.4, 0, Math.PI * 2)
+  ctx.arc(cx, cy, r * 4.6, 0, Math.PI * 2)
   ctx.fill()
 
   for (let i = 0; i < 3; i++) {
-    const rr = r * (1.75 + i * 0.72) + Math.sin(t * 1.2 + i * 1.4) * 3
-    ctx.strokeStyle = `rgba(159, 230, 217, ${0.22 - i * 0.055})`
+    const rr = r * (1.7 + i * 0.7) + Math.sin(t * 1.2 + i * 1.4) * 3
+    ctx.strokeStyle = `rgba(159, 230, 217, ${0.24 - i * 0.06})`
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.arc(cx, cy, rr, 0, Math.PI * 2)
@@ -78,10 +169,10 @@ function drawCore(t: number, cx: number, cy: number, scale: number, mobile: bool
 
   for (let i = 0; i < 3; i++) {
     const a = t * (0.42 + i * 0.16) + i * 2.1
-    ctx.strokeStyle = `rgba(216, 255, 247, ${0.34 - i * 0.07})`
+    ctx.strokeStyle = `rgba(216, 255, 247, ${0.36 - i * 0.08})`
     ctx.lineWidth = 1.4
     ctx.beginPath()
-    ctx.arc(cx, cy, r * (1.28 + i * 0.26), a, a + 0.72)
+    ctx.arc(cx, cy, r * (1.26 + i * 0.26), a, a + 0.72)
     ctx.stroke()
   }
 
@@ -95,88 +186,149 @@ function drawCore(t: number, cx: number, cy: number, scale: number, mobile: bool
   ctx.fill()
 
   ctx.restore()
+
+  ctx.save()
+  ctx.fillStyle = 'rgba(238, 243, 239, 0.5)'
+  ctx.font = `600 ${mobile ? 8 : 9}px "General Sans", Arial, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const label = `ORCHESTRATOR · ${deployed}/${mobile ? 2 : agents.length} AGENTS`
+  ctx.fillText(label, cx, mobile ? cy - r * 3.9 : cy + r * 3.9)
+  ctx.restore()
 }
 
-function drawLinks(t: number, cx: number, cy: number, rx: number, ry: number) {
+function drawLinks(t: number, cx: number, cy: number, nodes: ReturnType<typeof agentPositions>) {
   if (!ctx) return
-  const nodes = nodePositions(t, cx, cy, rx, ry)
 
   for (const node of nodes) {
+    if (node.spawn < 0.02) continue
+
     const dx = node.x - cx
     const dy = node.y - cy
     const len = Math.hypot(dx, dy) || 1
     const px = -dy / len
     const py = dx / len
-    const curve = 16 + node.depth * 14
+    const curve = 14 + node.depth * 16
     const mx = (cx + node.x) / 2 + px * curve
     const my = (cy + node.y) / 2 + py * curve
+    const alpha = (0.08 + node.depth * 0.12) * node.spawn
 
     ctx.save()
     ctx.beginPath()
     ctx.moveTo(cx, cy)
     ctx.quadraticCurveTo(mx, my, node.x, node.y)
-    ctx.strokeStyle = `rgba(159, 230, 217, ${0.06 + node.depth * 0.1})`
+    ctx.strokeStyle = `rgba(159, 230, 217, ${alpha})`
     ctx.lineWidth = 1
     ctx.setLineDash([3, 9])
     ctx.lineDashOffset = -t * (16 + node.depth * 22)
     ctx.stroke()
     ctx.setLineDash([])
 
-    const u = (t * 0.16 + node.angle * 0.24) % 1
-    const qx = (1 - u) * (1 - u) * cx + 2 * (1 - u) * u * mx + u * u * node.x
-    const qy = (1 - u) * (1 - u) * cy + 2 * (1 - u) * u * my + u * u * node.y
-    ctx.fillStyle = `rgba(216, 255, 247, ${0.16 + node.depth * 0.34})`
-    ctx.beginPath()
-    ctx.arc(qx, qy, 1.5, 0, Math.PI * 2)
-    ctx.fill()
+    if (progress > 0.5) {
+      for (let k = 0; k < 2; k++) {
+        const u = (t * 0.2 + k * 0.5 + node.angle * 0.18) % 1
+        const qx = (1 - u) * (1 - u) * cx + 2 * (1 - u) * u * mx + u * u * node.x
+        const qy = (1 - u) * (1 - u) * cy + 2 * (1 - u) * u * my + u * u * node.y
+        ctx.fillStyle = `rgba(216, 255, 247, ${(0.18 + node.depth * 0.34) * node.spawn})`
+        ctx.beginPath()
+        ctx.arc(qx, qy, 1.6, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
     ctx.restore()
   }
 }
 
-function drawNodes(t: number, cx: number, cy: number, rx: number, ry: number) {
+function drawAgents(t: number, nodes: ReturnType<typeof agentPositions>, mobile: boolean) {
   if (!ctx) return
-  const nodes = nodePositions(t, cx, cy, rx, ry)
-  const nw = Math.max(74, Math.min(116, W * 0.076))
-  const nh = nw * 0.34
-  const labelSize = Math.max(9, nw * 0.085)
+
+  const nw = mobile ? Math.min(112, W * 0.27) : Math.max(112, Math.min(150, W * 0.1))
+  const nh = nw * 0.46
+  const labelSize = Math.max(8, nw * 0.074)
+  const status = statusFor(progress)
+  const toolsLit = progress > 0.24
 
   for (const node of nodes) {
-    const alpha = 0.42 + node.depth * 0.5
+    if (node.spawn < 0.04) continue
+
     ctx.save()
     ctx.translate(node.x, node.y)
+    ctx.globalAlpha = 0.25 + node.spawn * 0.75
 
-    roundRect(ctx, -nw / 2, -nh / 2, nw, nh, 7)
-    ctx.fillStyle = `rgba(4, 16, 17, ${0.58 + node.depth * 0.24})`
+    if (node.spawn < 0.98) {
+      const p = 1 - node.spawn
+      ctx.strokeStyle = `rgba(159, 230, 217, ${0.4 * p})`
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.arc(0, 0, nw * 0.5 + p * nw * 1.1, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+
+    roundRect(ctx, -nw / 2, -nh / 2, nw, nh, 8)
+    ctx.fillStyle = `rgba(4, 16, 17, ${0.66 + node.depth * 0.2})`
     ctx.fill()
-    ctx.strokeStyle = `rgba(159, 230, 217, ${0.12 + node.depth * 0.22})`
+    ctx.strokeStyle = `rgba(159, 230, 217, ${0.16 + node.depth * 0.2})`
     ctx.lineWidth = 1
     ctx.stroke()
 
-    ctx.fillStyle = `rgba(159, 230, 217, ${0.34 + node.depth * 0.46})`
+    ctx.fillStyle = `rgba(159, 230, 217, ${0.42 + node.depth * 0.4})`
     ctx.beginPath()
-    ctx.arc(-nw / 2 + 12, 0, 2.1, 0, Math.PI * 2)
+    ctx.arc(-nw / 2 + 10, -nh / 2 + 13, 2.2, 0, Math.PI * 2)
     ctx.fill()
 
-    ctx.fillStyle = `rgba(238, 243, 239, ${alpha})`
-    ctx.font = `500 ${labelSize}px "General Sans", Arial, sans-serif`
+    ctx.fillStyle = `rgba(238, 243, 239, ${0.55 + node.depth * 0.4})`
+    ctx.font = `600 ${labelSize}px "General Sans", Arial, sans-serif`
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    ctx.fillText(node.label, -nw / 2 + 21, 0.5)
+    ctx.fillText(node.label, -nw / 2 + 18, -nh / 2 + 13)
+
+    ctx.fillStyle = status.color
+    ctx.font = `600 ${Math.max(7, labelSize * 0.78)}px "General Sans", Arial, sans-serif`
+    ctx.textAlign = 'right'
+    ctx.fillText(status.label, nw / 2 - 10, -nh / 2 + 13)
+
+    ctx.fillStyle = 'rgba(238, 243, 239, 0.36)'
+    ctx.font = `500 ${Math.max(7, labelSize * 0.86)}px "General Sans", Arial, sans-serif`
+    ctx.textAlign = 'left'
+    ctx.fillText(node.role, -nw / 2 + 10, -nh / 2 + 29)
+
+    ctx.fillStyle = 'rgba(159, 230, 217, 0.42)'
+    ctx.textAlign = 'right'
+    ctx.fillText('LOCAL', nw / 2 - 10, -nh / 2 + 29)
+
+    let tx = -nw / 2
+    const chipH = Math.max(13, nw * 0.12)
+    const chipFont = Math.max(6.5, labelSize * 0.66)
+    for (const tool of node.tools) {
+      ctx.font = `500 ${chipFont}px "General Sans", Arial, sans-serif`
+      const tw = ctx.measureText(tool).width + 12
+      roundRect(ctx, tx, nh / 2 + 6, tw, chipH, chipH / 2)
+      ctx.fillStyle = toolsLit ? 'rgba(159, 230, 217, 0.14)' : 'rgba(238, 243, 239, 0.04)'
+      ctx.fill()
+      ctx.strokeStyle = toolsLit ? 'rgba(159, 230, 217, 0.36)' : 'rgba(238, 243, 239, 0.1)'
+      ctx.lineWidth = 1
+      ctx.stroke()
+      ctx.fillStyle = toolsLit ? 'rgba(216, 255, 247, 0.85)' : 'rgba(238, 243, 239, 0.28)'
+      ctx.textAlign = 'center'
+      ctx.fillText(tool, tx + tw / 2, nh / 2 + 6 + chipH / 2)
+      tx += tw + 5
+    }
 
     ctx.restore()
   }
 }
 
 function terminalRect() {
-  const w = Math.min(W * 0.31, 460)
-  const h = Math.min(H * 0.29, 280)
-  return { x: W * 0.94 - w, y: H * 0.88 - h, w, h }
+  const w = Math.min(W * 0.29, 440)
+  const h = Math.min(H * 0.26, 250)
+  return { x: W * 0.96 - w, y: H * 0.9 - h, w, h }
 }
 
-function drawTerminal(t: number, rect: { x: number; y: number; w: number; h: number }) {
+function drawTerminal(t: number, rect: { x: number; y: number; w: number; h: number }, local: number) {
   if (!ctx) return
   const { x, y, w, h } = rect
-  const local = t % cycle
+  const script = terminalScripts[Math.min(terminalScripts.length - 1, beatIndex.value)]!
 
   ctx.save()
   roundRect(ctx, x - 1, y - 1, w + 2, h + 2, 11)
@@ -212,14 +364,14 @@ function drawTerminal(t: number, rect: { x: number; y: number; w: number; h: num
   ctx.font = '500 10px "General Sans", Arial, sans-serif'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  ctx.fillText('shadow — agent', x + 52, y + 17.5)
+  ctx.fillText(script.title, x + 52, y + 17.5)
 
   const runW = 40
   const runH = 18
   const runX = x + w - runW - 10
   const runY = y + 8
   roundRect(ctx, runX, runY, runW, runH, 9)
-  ctx.fillStyle = 'rgba(159, 230, 217, 0.12)'
+  ctx.fillStyle = progress >= 0.5 ? 'rgba(159, 230, 217, 0.24)' : 'rgba(159, 230, 217, 0.12)'
   ctx.fill()
   ctx.strokeStyle = 'rgba(159, 230, 217, 0.3)'
   ctx.lineWidth = 1
@@ -227,15 +379,7 @@ function drawTerminal(t: number, rect: { x: number; y: number; w: number; h: num
   ctx.fillStyle = 'rgba(216, 255, 247, 0.82)'
   ctx.font = '600 9px "General Sans", Arial, sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText('RUN', runX + runW / 2, runY + runH / 2 + 0.5)
-
-  const lines = [
-    { text: '> shadow.plan("quarterly deck")', at: 0.25, tone: 'rgba(238, 243, 239, 0.88)' },
-    { text: '  reading screen …', at: 1.05, tone: 'rgba(238, 243, 239, 0.5)' },
-    { text: '  opening slides', at: 2.1, tone: 'rgba(238, 243, 239, 0.5)' },
-    { text: '  writing 6 slides', at: 3.2, tone: 'rgba(238, 243, 239, 0.5)' },
-    { text: '✓ done · report ready', at: 4.7, tone: 'rgba(159, 230, 217, 0.9)' }
-  ]
+  ctx.fillText(progress >= 0.5 ? 'LIVE' : 'RUN', runX + runW / 2, runY + runH / 2 + 0.5)
 
   const lineH = Math.max(17, Math.min(21, h * 0.075))
   let ly = y + 54
@@ -246,25 +390,26 @@ function drawTerminal(t: number, rect: { x: number; y: number; w: number; h: num
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
 
-  for (const line of lines) {
-    const p = Math.max(0, Math.min(1, (local - line.at) / 0.65))
+  script.lines.forEach((line, i) => {
+    const at = 0.06 + i * 0.15
+    const p = clamp((local - at) / 0.12)
     if (p > 0) {
-      const chars = Math.ceil(line.text.length * p)
-      const partial = line.text.slice(0, chars)
-      ctx.fillStyle = line.tone
+      const chars = Math.ceil(line.length * p)
+      const partial = line.slice(0, chars)
+      const done = line.startsWith('✓')
+      ctx.fillStyle = done ? 'rgba(159, 230, 217, 0.92)' : i === 0 ? 'rgba(238, 243, 239, 0.88)' : 'rgba(238, 243, 239, 0.5)'
       ctx.fillText(partial, x + 16, ly)
       cursorX = x + 16 + ctx.measureText(partial).width + 3
       cursorY = ly
     }
     ly += lineH
-  }
+  })
 
-  if (local < 7.6 && Math.sin(t * 8) > -0.25) {
+  if (local < 0.98 && Math.sin(t * 8) > -0.25) {
     ctx.fillStyle = 'rgba(159, 230, 217, 0.82)'
     ctx.fillRect(cursorX, cursorY - 6, 6, 12)
   }
 
-  const progress = Math.min(1, local / 6.4)
   const barY = y + h - 18
   ctx.fillStyle = 'rgba(238, 243, 239, 0.08)'
   ctx.fillRect(x + 16, barY, w - 32, 2)
@@ -274,58 +419,56 @@ function drawTerminal(t: number, rect: { x: number; y: number; w: number; h: num
   ctx.fillStyle = 'rgba(238, 243, 239, 0.3)'
   ctx.font = '500 9px "General Sans", Arial, sans-serif'
   ctx.textAlign = 'left'
-  ctx.fillText('LOCAL-FIRST', x + 16, y + h - 30)
+  ctx.fillText(script.left, x + 16, y + h - 30)
   ctx.textAlign = 'right'
-  ctx.fillText(progress >= 1 ? 'DONE' : 'RUNNING', x + w - 16, y + h - 30)
+  ctx.fillText(script.right, x + w - 16, y + h - 30)
 }
 
-function samplePath(local: number, points: Array<{ t: number; x: number; y: number }>) {
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i]!
-    const b = points[i + 1]!
-    if (local >= a.t && local <= b.t) {
-      let u = (local - a.t) / Math.max(0.0001, b.t - a.t)
-      u = u * u * (3 - 2 * u)
-      return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }
-    }
-  }
-  return points[points.length - 1]!
-}
-
-function drawCursor(t: number, rect: { x: number; y: number; w: number; h: number }) {
+function drawCursor(dt: number, rect: { x: number; y: number; w: number; h: number }, nodes: ReturnType<typeof agentPositions>, beat: number) {
   if (!ctx) return
-  const local = t % cycle
-  const runX = rect.x + rect.w - 30
-  const runY = rect.y + 17
 
-  const points = [
-    { t: 0, x: W * 0.42, y: H * 0.72 },
-    { t: 0.7, x: runX, y: runY },
-    { t: 1.6, x: runX + 5, y: runY + 8 },
-    { t: 3.4, x: W * 0.55, y: H * 0.6 },
-    { t: 5.6, x: W * 0.46, y: H * 0.52 },
-    { t: 8.6, x: W * 0.38, y: H * 0.68 },
-    { t: cycle, x: W * 0.42, y: H * 0.72 }
-  ]
+  const first = nodes[0]
+  const second = nodes[1]
+  let tx = rect.x + rect.w - 30
+  let ty = rect.y + 17
 
-  const c = samplePath(local, points)
+  if (beat === 1 && first) {
+    tx = first.x
+    ty = first.y
+  } else if (beat === 2 && second) {
+    tx = second.x
+    ty = second.y
+  } else if (beat === 3) {
+    tx = rect.x + rect.w * 0.5
+    ty = rect.y + rect.h * 0.55
+  }
 
-  if (local >= 0.7 && local < 1.9) {
-    const p = (local - 0.7) / 1.2
+  if (reduced || !cursor.init) {
+    cursor.x = tx
+    cursor.y = ty
+    cursor.init = true
+  } else {
+    const ease = Math.min(1, dt / 180)
+    cursor.x += (tx - cursor.x) * ease
+    cursor.y += (ty - cursor.y) * ease
+  }
+
+  if (ripple.strength > 0.01) {
+    const p = 1 - ripple.strength
     ctx.save()
-    ctx.strokeStyle = `rgba(159, 230, 217, ${0.4 * (1 - p)})`
+    ctx.strokeStyle = `rgba(159, 230, 217, ${0.4 * ripple.strength})`
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.arc(runX, runY, 4 + p * 30, 0, Math.PI * 2)
+    ctx.arc(ripple.x, ripple.y, 4 + p * 34, 0, Math.PI * 2)
     ctx.stroke()
     ctx.beginPath()
-    ctx.arc(runX, runY, 2 + p * 16, 0, Math.PI * 2)
+    ctx.arc(ripple.x, ripple.y, 2 + p * 18, 0, Math.PI * 2)
     ctx.stroke()
     ctx.restore()
   }
 
   ctx.save()
-  ctx.translate(c.x, c.y)
+  ctx.translate(cursor.x, cursor.y)
   ctx.shadowColor = 'rgba(216, 255, 247, 0.5)'
   ctx.shadowBlur = 12
   ctx.fillStyle = 'rgba(238, 253, 250, 0.95)'
@@ -360,25 +503,28 @@ function drawScan(t: number) {
   ctx.stroke()
 }
 
-function draw(t: number) {
+function draw(t: number, dt: number, local: number) {
   if (!ctx) return
   ctx.clearRect(0, 0, W, H)
 
   const mobile = W < 760
   const scale = Math.min(W, H)
-  const cx = W * (mobile ? 0.5 : 0.63) + pointer.x * 16
-  const cy = H * (mobile ? 0.37 : 0.43) + pointer.y * 10
-  const rx = mobile ? scale * 0.36 : Math.min(W * 0.21, scale * 0.34)
-  const ry = rx * (mobile ? 0.62 : 0.5)
+  const cx = W * (mobile ? 0.5 : 0.66) + pointer.x * 14
+  const cy = H * (mobile ? 0.34 : 0.5) + pointer.y * 9
+  const rx = mobile ? scale * 0.24 : Math.min(W * 0.16, scale * 0.28)
+  const ry = rx * (mobile ? 0.5 : 0.38)
 
-  drawCore(t, cx, cy, scale, mobile)
-  drawLinks(t, cx, cy, rx, ry)
-  drawNodes(t, cx, cy, rx, ry)
+  const nodes = agentPositions(t, cx, cy, rx, ry, mobile)
+  const deployed = nodes.filter((node) => node.spawn > 0.9).length
+
+  drawOrchestrator(t, cx, cy, scale, mobile, deployed)
+  drawLinks(t, cx, cy, nodes)
+  drawAgents(t, nodes, mobile)
 
   if (!mobile) {
     const rect = terminalRect()
-    drawTerminal(t, rect)
-    drawCursor(t, rect)
+    drawTerminal(t, rect, local)
+    drawCursor(dt, rect, nodes, beatIndex.value)
   }
 
   drawScan(t)
@@ -417,17 +563,41 @@ function onResize() {
   if (resizeTimer) clearTimeout(resizeTimer)
   resizeTimer = setTimeout(() => {
     resize()
-    if (reduced) draw(4.9)
+    if (reduced) draw(4.9, 16, 1)
   }, 160)
 }
 
+function setStageVars(value: number, local: number) {
+  const el = stage.value
+  if (!el) return
+  el.style.setProperty('--shadow-progress', value.toFixed(4))
+  el.style.setProperty('--shadow-local', local.toFixed(4))
+}
+
+function syncBeat(value: number) {
+  const next = Math.min(shadow.beats.length - 1, Math.floor(value * shadow.beats.length))
+  if (next === lastBeat) return
+  lastBeat = next
+  beatIndex.value = next
+  if (!reduced) {
+    ripple.x = cursor.x
+    ripple.y = cursor.y
+    ripple.strength = 1
+  }
+}
+
 useFrameLoop(
-  (now) => {
+  (now, dt) => {
     if (!ctx) return
     const t = (now - start) / 1000
+    progress = readProgress()
+    const { local } = beatLocal(progress)
+    syncBeat(progress)
+    setStageVars(progress, local)
+    ripple.strength = Math.max(0, ripple.strength - dt / 700)
     pointer.x += (pointer.tx - pointer.x) * 0.055
     pointer.y += (pointer.ty - pointer.y) * 0.055
-    draw(t)
+    draw(t, dt, local)
   },
   () => !reduced && visible
 )
@@ -445,7 +615,11 @@ function initScene() {
 
   resize()
   start = performance.now()
-  draw(reduced ? 4.9 : 0)
+  progress = readProgress()
+  const { local } = beatLocal(progress)
+  syncBeat(progress)
+  setStageVars(progress, local)
+  draw(reduced ? 4.9 : 0, 16, reduced ? 1 : local)
 
   const stageEl = stage.value
   if (stageEl && 'IntersectionObserver' in window) {
@@ -505,7 +679,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section id="shadow" class="shadow" aria-labelledby="shadow-title">
+  <section id="shadow" ref="sectionEl" class="shadow" aria-labelledby="shadow-title">
     <div ref="stage" class="shadow-stage">
       <div class="shadow-atmosphere" aria-hidden="true">
         <span class="shadow-bloom" />
@@ -521,9 +695,9 @@ onBeforeUnmount(() => {
 
       <div class="shadow-wordmark">
         <ParticleWordmark
-          v-if="active"
           text="SHADOW"
           mode="section"
+          lazy
           :max-width-factor="0.88"
           :mobile-max-width-factor="0.84"
           :cap-desktop="32000"
@@ -533,8 +707,29 @@ onBeforeUnmount(() => {
         />
       </div>
 
+      <div class="shadow-rail" aria-hidden="true">
+        <ol class="shadow-beats">
+          <li
+            v-for="(beat, i) in shadow.beats"
+            :key="beat.index"
+            :class="{ 'is-active': beatIndex === i, 'is-done': beatIndex > i }"
+          >
+            <span class="shadow-beats__index">{{ beat.index }}</span>
+            <span class="shadow-beats__body">
+              <span class="shadow-beats__label">{{ beat.label }}</span>
+            </span>
+            <span class="shadow-beats__tick"><i /></span>
+          </li>
+        </ol>
+        <div class="shadow-progress"><i /></div>
+        <p class="shadow-beat-caption">{{ shadow.beats[beatIndex]?.caption }}</p>
+      </div>
+
       <div class="shadow-copy">
         <p class="meta shadow-kicker">{{ shadow.kicker }}</p>
+        <p class="meta shadow-step">
+          <span>{{ shadow.beats[beatIndex]?.index }}</span> {{ shadow.beats[beatIndex]?.label }}
+        </p>
         <h2 id="shadow-title" class="shadow-title">
           <span class="sr-only">{{ shadow.title }} — </span>{{ shadow.headline }}
         </h2>

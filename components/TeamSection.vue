@@ -58,7 +58,7 @@ const tones = ['rama', 'shadow', 'open']
       </div>
 
       <div class="team-foot">
-        <span>AVAILABLE FOR IMPACT ROLES</span>
+        <span>OPEN TO WORK</span>
         <span>REMOTE · INDIA</span>
         <span>EST. 2024</span>
       </div>

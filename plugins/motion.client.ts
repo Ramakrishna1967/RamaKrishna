@@ -253,6 +253,153 @@ export default defineNuxtPlugin((nuxtApp) => {
         }
       )
 
+      // ---- case art depth ----------------------------------------------
+      document.querySelectorAll<HTMLElement>('.case-art').forEach((art) => {
+        const article = art.closest('.case')
+        if (!article) return
+        gsap.fromTo(
+          art,
+          { scale: 1.07, yPercent: 2 },
+          {
+            scale: 1,
+            yPercent: -2,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: article,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          }
+        )
+      })
+
+      // ---- github drift -------------------------------------------------
+      if (document.querySelector('.gh-body')) {
+        gsap.fromTo(
+          '.gh-body',
+          { yPercent: 2.5 },
+          {
+            yPercent: -2.5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.gh',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          }
+        )
+      }
+
+      if (document.querySelector('.gh-head')) {
+        gsap.fromTo(
+          '.gh-head',
+          { yPercent: 4 },
+          {
+            yPercent: -3,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.gh',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          }
+        )
+      }
+
+      // ---- services head drift -----------------------------------------
+      if (document.querySelector('.services-head')) {
+        gsap.fromTo(
+          '.services-head',
+          { yPercent: 6 },
+          {
+            yPercent: -4,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.services',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          }
+        )
+      }
+
+      // ---- team wash + portrait depth ----------------------------------
+      if (document.querySelector('.team-bg__wash')) {
+        gsap.fromTo(
+          '.team-bg__wash',
+          { scale: 1.14, yPercent: -3 },
+          {
+            scale: 1,
+            yPercent: 3,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.team',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          }
+        )
+      }
+
+      document.querySelectorAll<HTMLElement>('.portrait').forEach((portrait, i) => {
+        gsap.fromTo(
+          portrait,
+          { scale: 1.05 + i * 0.012 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.team',
+              start: 'top bottom',
+              end: 'center center',
+              scrub: true
+            }
+          }
+        )
+      })
+
+      // ---- footer main rise --------------------------------------------
+      if (document.querySelector('.footer-main')) {
+        gsap.fromTo(
+          '.footer-main',
+          { yPercent: 3 },
+          {
+            yPercent: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.footer',
+              start: 'top 85%',
+              end: 'top 35%',
+              scrub: true
+            }
+          }
+        )
+      }
+
+      // ---- shadow atmosphere drift -------------------------------------
+      if (document.querySelector('.shadow-atmosphere')) {
+        gsap.fromTo(
+          '.shadow-atmosphere',
+          { yPercent: 4, scale: 1.04 },
+          {
+            yPercent: -4,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.shadow',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          }
+        )
+      }
+
       // ---- magnetic controls -------------------------------------------
       document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
         const moveX = gsap.quickTo(el, 'x', { duration: 0.55, ease: 'power3.out' })

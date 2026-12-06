@@ -9,6 +9,7 @@ const props = withDefaults(
     capMobile?: number
     sizeDesktop?: number
     sizeMobile?: number
+    lazy?: boolean
   }>(),
   {
     text: 'RAMA KRISHNA',
@@ -18,7 +19,8 @@ const props = withDefaults(
     capDesktop: 48000,
     capMobile: 24000,
     sizeDesktop: 3.3,
-    sizeMobile: 3.0
+    sizeMobile: 3.0,
+    lazy: false
   }
 )
 
@@ -41,6 +43,7 @@ let uPointer: WebGLUniformLocation | null = null
 let uPointerAmt: WebGLUniformLocation | null = null
 let uClick: WebGLUniformLocation | null = null
 let uSize: WebGLUniformLocation | null = null
+let uDistort: WebGLUniformLocation | null = null
 
 let start = 0
 let W = 1
@@ -76,6 +79,7 @@ uniform vec2 uPointer;
 uniform float uPointerAmt;
 uniform vec3 uClick;
 uniform float uSize;
+uniform float uDistort;
 
 varying float vAlpha;
 
@@ -94,6 +98,12 @@ void main() {
   float t = uTime * (0.5 + aRand.y * 0.9);
   pos.x += sin(t + aSeed * 6.2831) * (0.25 + aRand.z * 0.85) * prog;
   pos.y += cos(t * 1.13 + aSeed * 9.0) * (0.25 + aRand.x * 0.85) * prog;
+
+  // scroll/pointer turbulence — a visible warp that stays subtle at rest
+  float wob = sin(pos.x * 0.019 + uTime * 0.85 + aSeed * 6.2831)
+            * cos(pos.y * 0.023 - uTime * 0.62 + aRand.x * 6.2831);
+  float wob2 = sin((pos.x + pos.y) * 0.011 - uTime * 0.48 + aRand.y * 6.2831);
+  pos += vec2(wob, wob2) * uDistort * (4.0 + aRand.z * 22.0) * prog;
 
   // pointer: local push + swirl
   vec2 d = pos - uPointer;
@@ -356,6 +366,10 @@ function draw(time: number, dt: number) {
   gl.uniform2f(uPointer, pointer.x, pointer.y)
   gl.uniform1f(uPointerAmt, pointer.amt)
   gl.uniform3f(uClick, clickPos.x, clickPos.y, clickStrength)
+  gl.uniform1f(
+    uDistort,
+    reduced ? 0 : Math.min(1, 0.12 + scrollBoost * 0.85 + pointer.amt * 0.18 + clickStrength * 0.55)
+  )
 
   gl.clear(gl.COLOR_BUFFER_BIT)
   gl.drawArrays(gl.POINTS, 0, count)
@@ -423,8 +437,29 @@ useFrameLoop(
   () => !reduced && visible && (props.mode === 'section' || loaded.value)
 )
 
-onMounted(async () => {
+onMounted(() => {
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Defer the WebGL context until the wordmark is near the viewport.
+  // The markup (canvas + text fallback) still renders server-side, so
+  // no-JS visitors get the readable fallback instead of empty space.
+  if (props.lazy && holder.value && 'IntersectionObserver' in window) {
+    const gate = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return
+        gate.disconnect()
+        init()
+      },
+      { rootMargin: '120% 0px 120% 0px' }
+    )
+    gate.observe(holder.value)
+    return
+  }
+
+  init()
+})
+
+async function init() {
   const el = canvasEl.value
   if (!el) {
     failed.value = true
@@ -474,6 +509,7 @@ onMounted(async () => {
   uPointerAmt = gl.getUniformLocation(program, 'uPointerAmt')
   uClick = gl.getUniformLocation(program, 'uClick')
   uSize = gl.getUniformLocation(program, 'uSize')
+  uDistort = gl.getUniformLocation(program, 'uDistort')
 
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
@@ -508,22 +544,20 @@ onMounted(async () => {
     window.addEventListener('resize', onResize)
     holderEl?.addEventListener('pointerleave', onPointerLeave)
 
-    if (props.mode === 'hero') {
-      window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
 
-      const nuxtApp = useNuxtApp() as any
-      const lenis = nuxtApp.$lenis
-      if (lenis?.on) {
-        const handler = ({ velocity }: { velocity: number }) => {
-          scrollBoost = Math.max(scrollBoost, Math.min(Math.abs(velocity) / 45, 1))
-        }
-        lenis.on('scroll', handler)
+    const nuxtApp = useNuxtApp() as any
+    const lenis = nuxtApp.$lenis
+    if (lenis?.on) {
+      const handler = ({ velocity }: { velocity: number }) => {
+        scrollBoost = Math.max(scrollBoost, Math.min(Math.abs(velocity) / 45, 1))
       }
+      lenis.on('scroll', handler)
     }
   }
 
   document.fonts?.ready.then(() => scheduleRebuild())
-})
+}
 
 onBeforeUnmount(() => {
   if (resizeTimer) clearTimeout(resizeTimer)

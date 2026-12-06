@@ -119,7 +119,7 @@ const busiestLabel = computed(() => {
   <section id="github" class="gh">
     <div class="gh-head">
       <h2 class="meta">GITHUB</h2>
-      <p class="meta gh-head__note">Open by default</p>
+      <p class="meta gh-head__note">Public repositories</p>
       <p class="meta gh-head__index" aria-hidden="true">/05</p>
     </div>
 
@@ -136,8 +136,7 @@ const busiestLabel = computed(() => {
         <p class="gh-caption">{{ caption }}</p>
 
         <p class="gh-copy" data-reveal>
-          Every system on this page is built in the open. The graph is the audit trail — agents, retrieval,
-          developer tooling, and the observability that keeps them honest.
+          Public commit history, synced live from GitHub.
         </p>
 
         <dl class="gh-facts" data-reveal style="--d: 90ms">

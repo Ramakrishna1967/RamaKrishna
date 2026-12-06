@@ -18,8 +18,8 @@ export const profile = {
   last: 'Krishna',
   role: 'AI Engineer',
   location: 'Remote · India',
-  status: 'Available for impact roles',
-  email: 'dumpetiiramakrishna@gmail.com',
+  status: 'Open to work',
+  email: 'ramakrishnaa1967@gmail.com',
   thesis:
     'I build systems that don\u2019t get to fail quietly \u2014 coding assistants that coordinate like a team, search that actually understands a codebase, and tools that watch production so nothing breaks unseen.',
   coda:
@@ -51,10 +51,10 @@ export const hero = {
 
 export const about = {
   indicator: '/02',
-  label: 'THE STUDIO',
-  slogan: 'Every system, from prototype to production.',
+  label: 'ABOUT',
+  slogan: 'Independent AI engineer · Remote, India',
   headline:
-    'I design and build AI systems that hold up when things go wrong. Multi-agent orchestrations that delegate like a team, retrieval that reads a codebase as structure, and the observability that makes non-deterministic software debuggable.',
+    'I build multi-agent systems, graph retrieval and production observability — the pipelines that coordinate agents, the search that reads a codebase as structure, and the tooling that makes non-deterministic software debuggable.',
   reelLabel: 'SHOWREEL',
   reelRange: '(2024 \u2014 2026)',
   reelCta: 'Play full showreel',
@@ -62,8 +62,8 @@ export const about = {
     indicator: '/02',
     label: 'FOCUS',
     paragraphs: [
-      'I take full ownership of the technical side from first prototype to production. Getting involved early means pressure-testing the idea, working through constraints, and making the decisions that keep the build aligned with reality.',
-      'Behind the interface, I put the same care into reliability, observability and maintainability \u2014 so the system works as well in everyday use as it does on launch day.'
+      'I build the full technical stack: multi-agent orchestration, graph-based retrieval, and production observability.',
+      'That includes tracing, replay, cost tracking and retry handling, so the systems keep working outside the demo.'
     ]
   },
   records: {
@@ -79,14 +79,20 @@ export const about = {
 
 export const shadow = {
   indicator: '/03',
-  kicker: 'PRODUCT / 2026',
+  kicker: 'PLATFORM / 2026',
   title: 'SHADOW',
-  headline: 'An agent on your PC.',
-  body: 'SHADOW plans, asks, acts and reports across your desktop \u2014 local-first, your keys.',
+  headline: 'Deploy your own agents.',
+  body: 'SHADOW is a multi-agent platform for your PC. Deploy customized agents that plan, ask, act and report \u2014 local-first, your keys.',
   storeCta: 'Get it on Microsoft Store',
   siteCta: 'shadowagents.online',
-  chips: ['WINDOWS', 'LOCAL-FIRST', 'SHIPPED ON MICROSOFT STORE'],
-  foot: 'LOCAL-FIRST \u00b7 YOUR KEYS'
+  chips: ['WINDOWS', 'MULTI-AGENT', 'DEPLOY CUSTOM AGENTS', 'LOCAL-FIRST'],
+  foot: 'MULTI-AGENT \u00b7 YOUR KEYS',
+  beats: [
+    { index: '01', label: 'DEPLOY', caption: 'Spin up an agent from the orchestrator.' },
+    { index: '02', label: 'CUSTOMIZE', caption: 'Assign tools and a local-first policy.' },
+    { index: '03', label: 'RUN', caption: 'Agents execute in parallel on your desktop.' },
+    { index: '04', label: 'REPORT', caption: 'Every step reported back to the core.' }
+  ]
 }
 
 export const marquee = [
@@ -109,12 +115,12 @@ export const stats = [
 export const showreel = {
   duration: 24,
   chapters: [
-    { at: 0, label: 'Agents in parallel', meta: 'SWARM / 2026' },
-    { at: 4, label: 'Retrieval as structure', meta: 'CODEVIZ / 2025' },
-    { at: 8, label: 'Nothing fails quietly', meta: 'OXLY / 2026' },
-    { at: 12, label: 'Crowds, simulated', meta: 'CROWD FLOW / 2025' },
-    { at: 16, label: 'An agent on your PC', meta: 'SHADOW / 2026' },
-    { at: 20, label: 'Systems that hold', meta: 'RAMA KRISHNA / 2026' }
+    { at: 0, label: 'Swarm', meta: 'SWARM / 2026' },
+    { at: 4, label: 'CodeViz', meta: 'CODEVIZ / 2025' },
+    { at: 8, label: 'Oxly', meta: 'OXLY / 2026' },
+    { at: 12, label: 'CrowdFlow', meta: 'CROWD FLOW / 2025' },
+    { at: 16, label: 'SHADOW', meta: 'SHADOW / 2026' },
+    { at: 20, label: 'Rama Krishna', meta: 'RAMA KRISHNA / 2026' }
   ]
 }
 
@@ -263,27 +269,27 @@ export const services = [
   {
     index: '05',
     title: 'DEV TOOLS',
-    body: 'The instruments I wish existed. CLIs, dashboards and developer surfaces built with the same care as the product they support.',
+    body: 'CLIs, dashboards and developer surfaces — built with Python, TypeScript, FastAPI and React.',
     items: ['Python', 'TypeScript', 'FastAPI', 'React']
   }
 ]
 
 export const team = {
   intro:
-    'One engineer, an autonomous agent, and an open-source body of work. I build the systems, ship them, then build the tools that watch them.',
+    'One engineer. Multi-agent systems, graph retrieval and production observability — built in the open.',
   members: [
     {
       name: 'RAMA KRISHNA',
       role: 'Founder · AI Engineer',
       line: 'Multi-agent systems, graph retrieval and production observability.',
-      link: 'mailto:dumpetiiramakrishna@gmail.com',
+      link: 'mailto:ramakrishnaa1967@gmail.com',
       linkLabel: 'Email',
       tone: 'rama'
     },
     {
       name: 'SHADOW',
-      role: 'Autonomous agent · Windows',
-      line: 'Plans, asks, acts and reports across your desktop. Local-first, your keys.',
+      role: 'Multi-agent platform · Windows',
+      line: 'Deploy customized agents that plan, ask, act and report. Local-first, your keys.',
       link: 'https://shadowagents.online/',
       linkLabel: 'shadowagents.online',
       tone: 'shadow'
@@ -321,7 +327,7 @@ export const footer = {
     { label: 'SHADOW', href: 'https://shadowagents.online/' },
     { label: 'Microsoft Store', href: 'https://apps.microsoft.com/detail/9P52N15720DG?hl=en-us&gl=US&ocid=pdpshare' }
   ],
-  credits: 'AI Engineer \u00b7 Built with Nuxt & WebGL',
+  credits: 'AI Engineer · Remote, India',
   copyright: '\u00a9 Rama Krishna 2026'
 }
 

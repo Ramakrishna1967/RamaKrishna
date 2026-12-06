@@ -4,6 +4,7 @@ node_modules
 .data
 dist
 .tmp
+LocalLow
 .pnpm-store
 .pnpm-home
 .pnpm-cache
