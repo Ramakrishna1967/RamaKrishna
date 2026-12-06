@@ -34,6 +34,7 @@ export const profile = {
 export const nav = [
   { label: 'About', href: '#about' },
   { label: 'Projects', href: '#cases' },
+  { label: 'GitHub', href: '#github' },
   { label: 'Services', href: '#services' },
   { label: 'Team', href: '#team' },
   { label: 'Contact', href: '#contact' }
@@ -114,7 +115,7 @@ export interface CaseStudy {
   tags: string[]
   url: string
   repo?: string
-  art: 'trace' | 'parallel' | 'blocks' | 'graph' | 'flow' | 'shadow'
+  art: 'trace' | 'parallel' | 'blocks' | 'graph' | 'flow'
   thumbs: { label: string; tone: string }[]
 }
 
@@ -218,27 +219,6 @@ export const cases: CaseStudy[] = [
       { label: 'AGENTS 4K', tone: 'paper' },
       { label: 'ALERT', tone: 'ink' }
     ]
-  },
-  {
-    num: '06',
-    title: 'SHADOW',
-    type: 'Autonomous agents for Windows',
-    year: '2026',
-    role: 'Founder',
-    desc: 'A desktop agent that plans, asks, acts and reports across native apps. Local execution, your own model keys, and a hard stop that always stays in reach.',
-    tags: ['Windows', 'Agents', 'Local-first', 'Microsoft Store'],
-    url: 'https://shadowagents.online/',
-    repo: 'https://apps.microsoft.com/detail/9P52N15720DG?hl=en-us&gl=US&ocid=pdpshare',
-    art: 'shadow',
-    thumbs: [
-      { label: 'SHADOW / OS', tone: 'ink' },
-      { label: 'PLAN', tone: 'teal' },
-      { label: 'ACT', tone: 'paper' },
-      { label: 'REPORT', tone: 'ink' },
-      { label: 'LOCAL KEYS', tone: 'teal' },
-      { label: 'CTRL ALT ESC', tone: 'paper' },
-      { label: 'STORE', tone: 'ink' }
-    ]
   }
 ]
 
@@ -307,7 +287,7 @@ export const team = {
 }
 
 export const footer = {
-  indicator: '/06',
+  indicator: '/07',
   label: 'CONTACT',
   brand: 'RAMA KRISHNA',
   heading: ['Got a project in mind?', 'Let\u2019s build it together.'],
@@ -316,6 +296,7 @@ export const footer = {
     { label: 'Intro', href: '#hero' },
     { label: 'About', href: '#about' },
     { label: 'Projects', href: '#cases' },
+    { label: 'GitHub', href: '#github' },
     { label: 'Services', href: '#services' },
     { label: 'Team', href: '#team' }
   ],
@@ -326,7 +307,7 @@ export const footer = {
     { label: 'SHADOW', href: 'https://shadowagents.online/' },
     { label: 'Microsoft Store', href: 'https://apps.microsoft.com/detail/9P52N15720DG?hl=en-us&gl=US&ocid=pdpshare' }
   ],
-  credits: 'AI Engineer \u00b7 Built with Nuxt & Three.js',
+  credits: 'AI Engineer \u00b7 Built with Nuxt & WebGL',
   copyright: '\u00a9 Rama Krishna 2026'
 }
 

@@ -2,6 +2,33 @@
 import { cases } from '~/data/content'
 
 const count = cases.length
+
+const seen = ref<boolean[]>(cases.map((_, i) => i === 0))
+
+let observer: IntersectionObserver | null = null
+
+onMounted(() => {
+  if (!('IntersectionObserver' in window)) {
+    seen.value = cases.map(() => true)
+    return
+  }
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const index = Number((entry.target as HTMLElement).dataset.caseIndex)
+        if (!Number.isNaN(index)) seen.value[index] = true
+        observer?.unobserve(entry.target)
+      }
+    },
+    { rootMargin: '60% 0px 60% 0px' }
+  )
+
+  document.querySelectorAll<HTMLElement>('[data-case-index]').forEach((el) => observer!.observe(el))
+})
+
+onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
@@ -13,19 +40,22 @@ const count = cases.length
       :key="item.title"
       class="case"
       :class="`case--${item.art}`"
+      :data-case-index="i"
       :style="{ zIndex: i + 1 }"
     >
       <div class="case-pin">
         <div class="case-media" aria-hidden="true">
-          <CaseArt :variant="item.art" />
+          <CaseArt v-if="seen[i]" :variant="item.art" />
         </div>
+
+        <div class="case-shade" aria-hidden="true" />
 
         <div class="case-topline">
           <span>SELECTED WORK</span>
           <span class="case-topline__count">{{ String(i + 1).padStart(2, '0') }} / {{ String(count).padStart(2, '0') }}</span>
         </div>
 
-        <h3 class="case-name fx-text">{{ item.title }}</h3>
+        <h3 class="case-name">{{ item.title }}</h3>
 
         <ul class="case-thumbs" aria-hidden="true">
           <li
@@ -63,7 +93,7 @@ const count = cases.length
             </div>
           </dl>
 
-          <a class="case-link" :href="item.url" target="_blank" rel="noopener noreferrer">
+          <a class="case-link" :href="item.url" target="_blank" rel="noopener noreferrer" data-cursor="OPEN" data-magnetic>
             <span>{{ item.repo ? 'MICROSOFT STORE' : 'SEE LIVE' }}</span>
             <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
               <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" />

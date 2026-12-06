@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import * as THREE from 'three'
-
 const props = withDefaults(defineProps<{ text?: string }>(), { text: 'RAMA KRISHNA' })
 
 const holder = ref<HTMLDivElement | null>(null)
@@ -8,143 +6,118 @@ const canvasEl = ref<HTMLCanvasElement | null>(null)
 const failed = ref(false)
 const loaded = useState('loaded', () => false)
 
-let renderer: THREE.WebGLRenderer | null = null
-let scene: THREE.Scene | null = null
-let camera: THREE.OrthographicCamera | null = null
-let geometry: THREE.BufferGeometry | null = null
-let material: THREE.ShaderMaterial | null = null
-let points: THREE.Points | null = null
+interface Particle {
+  hx: number
+  hy: number
+  dx: number
+  dy: number
+  seed: number
+  speed: number
+  amp: number
+  delay: number
+  size: number
+  tone: number
+}
 
-let raf = 0
-let start = 0
+interface TrailPoint {
+  x: number
+  y: number
+  life: number
+}
+
+const TRAIL = 8
+const CAP_DESKTOP = 9000
+const CAP_MOBILE = 5600
+
+let ctx: CanvasRenderingContext2D | null = null
+let particles: Particle[] = []
+let drawX = new Float32Array(0)
+let drawY = new Float32Array(0)
+let drawA = new Float32Array(0)
+let drawS = new Float32Array(0)
 let W = 1
 let H = 1
+let dpr = 1
+let count = 0
+
+let start = 0
 let reveal = 0
 let dissolve = 0
-let lastScroll = 0
+let scrollY = 0
+let viewportH = 1
 let scrollBoost = 0
-let resizeTimer: ReturnType<typeof setTimeout> | null = null
-let lenisOff: (() => void) | null = null
+let lastScroll = 0
+
+let visible = true
 let reduced = false
-const pRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.75) : 1
+let observer: IntersectionObserver | null = null
+let resizeTimer: ReturnType<typeof setTimeout> | null = null
 
-const TRAIL = 10
-const trailVecs = Array.from({ length: TRAIL }, () => new THREE.Vector3(0, 0, 0))
-const trail = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, life: 0 }))
+const trail: TrailPoint[] = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, life: 0 }))
 let trailHead = 0
+let lastTrailAt = 0
 
-const vertexShader = `
-uniform float uReveal;
-uniform float uTime;
-uniform float uDissolve;
-uniform float uSize;
-uniform vec3 uTrail[${TRAIL}];
-
-attribute vec3 aRand;
-attribute vec3 aDir;
-attribute float aSeed;
-attribute float aScale;
-
-varying float vAlpha;
-
-void main() {
-  vec3 pos = position;
-
-  float delay = aSeed * 0.42;
-  float prog = clamp((uReveal - delay) / 0.58, 0.0, 1.0);
-  prog = 1.0 - pow(1.0 - prog, 3.0);
-
-  vec3 scatter = pos + aDir * (26.0 + aRand.x * 300.0);
-  pos = mix(scatter, pos, prog);
-
-  float t = uTime * (0.4 + aRand.y * 0.7);
-  pos.x += sin(t + aSeed * 6.2831) * (0.5 + aRand.z * 2.4) * (0.35 + prog * 0.65);
-  pos.y += cos(t * 1.17 + aSeed * 8.0) * (0.4 + aRand.x * 2.0) * (0.35 + prog * 0.65);
-  pos.z += sin(t * 0.7 + aSeed * 3.0) * 1.4;
-
-  for (int i = 0; i < ${TRAIL}; i++) {
-    float life = uTrail[i].z;
-    if (life > 0.001) {
-      vec2 d = pos.xy - uTrail[i].xy;
-      float dist = length(d);
-      float force = smoothstep(92.0, 0.0, dist) * life;
-      pos.xy += normalize(d + vec2(0.0001)) * force * 38.0;
-      pos.z += force * 16.0;
-    }
-  }
-
-  pos += aDir * uDissolve * (70.0 + aRand.z * 240.0);
-
-  vAlpha = (0.52 + aRand.y * 0.48) * prog * (1.0 - uDissolve * 0.82);
-
-  vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-  gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * aScale * (0.55 + prog * 0.65);
-}
-`
-
-const fragmentShader = `
-varying float vAlpha;
-
-void main() {
-  vec2 c = gl_PointCoord - 0.5;
-  float d = length(c);
-  if (d > 0.5) discard;
-  float a = smoothstep(0.5, 0.12, d) * vAlpha;
-  gl_FragColor = vec4(vec3(0.94, 0.975, 0.955), a);
-}
-`
-
-function fitText(ctx: CanvasRenderingContext2D, lines: string[], maxWidth: number, maxSize: number) {
+function fitText(context: CanvasRenderingContext2D, lines: string[], maxWidth: number, maxSize: number) {
   const probe = 100
   const font = (size: number) => `600 ${size}px "General Sans", "Helvetica Neue", Arial, sans-serif`
-  ctx.font = font(probe)
+  context.font = font(probe)
   let widest = 1
-  for (const line of lines) widest = Math.max(widest, ctx.measureText(line).width)
+  for (const line of lines) widest = Math.max(widest, context.measureText(line).width)
   return Math.min((maxWidth / widest) * probe, maxSize)
 }
 
 function buildParticles() {
-  if (!scene || !renderer) return
-  W = Math.max(1, holder.value?.clientWidth || window.innerWidth)
-  H = Math.max(1, holder.value?.clientHeight || window.innerHeight * 0.5)
+  const el = holder.value
+  const canvas = canvasEl.value
+  if (!el || !canvas) return
 
-  if (geometry) {
-    geometry.dispose()
-    scene.remove(points as THREE.Points)
-    points = null
+  W = Math.max(1, el.clientWidth)
+  H = Math.max(1, el.clientHeight)
+  dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+
+  canvas.width = Math.floor(W * dpr)
+  canvas.height = Math.floor(H * dpr)
+  ctx = canvas.getContext('2d', { alpha: true })
+  if (!ctx) {
+    failed.value = true
+    return
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
   const off = document.createElement('canvas')
-  off.width = Math.floor(W)
-  off.height = Math.floor(H)
-  const ctx = off.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return
+  off.width = Math.round(W)
+  off.height = Math.round(H)
+  const offCtx = off.getContext('2d', { willReadFrequently: true })
+  if (!offCtx) {
+    failed.value = true
+    return
+  }
 
   const mobile = W < 760
   const lines = mobile ? ['RAMA', 'KRISHNA'] : ['RAMA KRISHNA']
   const maxWidth = W * (mobile ? 0.86 : 0.9)
   const maxSize = H * (mobile ? 0.46 : 0.52)
-  const size = Math.floor(fitText(ctx, lines, maxWidth, maxSize))
+  const size = Math.floor(fitText(offCtx, lines, maxWidth, maxSize))
   const font = `600 ${size}px "General Sans", "Helvetica Neue", Arial, sans-serif`
 
-  ctx.clearRect(0, 0, W, H)
-  ctx.fillStyle = '#ffffff'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = font
-  if ('letterSpacing' in ctx) (ctx as any).letterSpacing = `${Math.round(-size * 0.035)}px`
+  offCtx.clearRect(0, 0, W, H)
+  offCtx.fillStyle = '#ffffff'
+  offCtx.textAlign = 'center'
+  offCtx.textBaseline = 'middle'
+  offCtx.font = font
+  if ('letterSpacing' in offCtx) (offCtx as any).letterSpacing = `${Math.round(-size * 0.035)}px`
 
   const lineHeight = size * 0.84
   const total = (lines.length - 1) * lineHeight
   lines.forEach((line, i) => {
     const y = H / 2 - total / 2 + i * lineHeight
-    ctx.fillText(line, W / 2, y)
+    offCtx.fillText(line, W / 2, y)
   })
 
-  const data = ctx.getImageData(0, 0, off.width, off.height).data
-  const step = mobile ? 2 : 2
+  const data = offCtx.getImageData(0, 0, off.width, off.height).data
+  const step = mobile ? 3 : 2
   const coords: number[] = []
+
   for (let y = 0; y < off.height; y += step) {
     for (let x = 0; x < off.width; x += step) {
       const a = data[(y * off.width + x) * 4 + 3]
@@ -152,111 +125,46 @@ function buildParticles() {
     }
   }
 
-  const count = Math.floor(coords.length / 2)
-  if (!count) return
-
-  const positions = new Float32Array(count * 3)
-  const rand = new Float32Array(count * 3)
-  const dir = new Float32Array(count * 3)
-  const seed = new Float32Array(count)
-  const scale = new Float32Array(count)
-
-  for (let i = 0; i < count; i++) {
-    const x = coords[i * 2]!
-    const y = coords[i * 2 + 1]!
-    const i3 = i * 3
-    positions[i3] = x - W / 2 + (Math.random() - 0.5) * 2.0
-    positions[i3 + 1] = H / 2 - y + (Math.random() - 0.5) * 2.0
-    positions[i3 + 2] = (Math.random() - 0.5) * 4
-
-    rand[i3] = Math.random()
-    rand[i3 + 1] = Math.random()
-    rand[i3 + 2] = Math.random()
-
-    const ang = Math.random() * Math.PI * 2
-    const up = Math.random() * 0.6 + 0.2
-    dir[i3] = Math.cos(ang) * up
-    dir[i3 + 1] = Math.sin(ang) * up + (Math.random() - 0.5) * 0.6
-    dir[i3 + 2] = (Math.random() - 0.5) * 0.4
-
-    seed[i] = Math.random()
-    scale[i] = 0.55 + Math.random() * 0.9
+  const rawCount = Math.floor(coords.length / 2)
+  if (!rawCount) {
+    failed.value = true
+    return
   }
 
-  geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-  geometry.setAttribute('aRand', new THREE.BufferAttribute(rand, 3))
-  geometry.setAttribute('aDir', new THREE.BufferAttribute(dir, 3))
-  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1))
-  geometry.setAttribute('aScale', new THREE.BufferAttribute(scale, 1))
+  const cap = mobile ? CAP_MOBILE : CAP_DESKTOP
+  const keep = Math.max(1, Math.ceil(rawCount / cap))
+  const next: Particle[] = []
 
-  if (!material) {
-    material = new THREE.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      uniforms: {
-        uReveal: { value: reduced ? 1 : 0 },
-        uTime: { value: 0 },
-        uDissolve: { value: 0 },
-        uSize: { value: Math.min(2.6, 1.9 * pRatio) * (mobile ? 0.9 : 1) },
-        uTrail: { value: trailVecs }
-      },
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-      blending: THREE.NormalBlending
+  for (let i = 0; i < rawCount; i += keep) {
+    const x = coords[i * 2]!
+    const y = coords[i * 2 + 1]!
+    const ang = Math.random() * Math.PI * 2
+    const up = Math.random() * 0.6 + 0.2
+    next.push({
+      hx: x - W / 2 + (Math.random() - 0.5) * 2,
+      hy: H / 2 - y + (Math.random() - 0.5) * 2,
+      dx: Math.cos(ang) * up,
+      dy: Math.sin(ang) * up + (Math.random() - 0.5) * 0.6,
+      seed: Math.random(),
+      speed: 0.4 + Math.random() * 0.7,
+      amp: 0.5 + Math.random() * 2.4,
+      delay: Math.random() * 0.42,
+      size: 0.6 + Math.random() * 0.9,
+      tone: Math.random()
     })
   }
 
-  points = new THREE.Points(geometry, material)
-  points.frustumCulled = false
-  scene.add(points)
-  renderer.setPixelRatio(pRatio)
-  resizeRenderer()
-}
+  particles = next
+  count = next.length
+  drawX = new Float32Array(count)
+  drawY = new Float32Array(count)
+  drawA = new Float32Array(count)
+  drawS = new Float32Array(count)
 
-function resizeRenderer() {
-  if (!renderer || !camera) return
-  W = Math.max(1, holder.value?.clientWidth || window.innerWidth)
-  H = Math.max(1, holder.value?.clientHeight || window.innerHeight * 0.5)
-  renderer.setSize(W, H, false)
-  camera.left = -W / 2
-  camera.right = W / 2
-  camera.top = H / 2
-  camera.bottom = -H / 2
-  camera.updateProjectionMatrix()
-}
-
-function draw(time: number) {
-  if (!renderer || !scene || !camera || !material) return
-  const t = (time - start) / 1000
-
-  if (loaded.value && !reduced) {
-    reveal += (1 - reveal) * 0.022
+  if (reduced) {
+    reveal = 1
+    draw(performance.now(), 16)
   }
-  if (reduced) reveal = 1
-
-  dissolve += (scrollBoost - dissolve) * 0.16
-  scrollBoost *= 0.86
-
-  for (const p of trail) p.life *= 0.9
-  for (let i = 0; i < TRAIL; i++) {
-    trailVecs[i]!.set(trail[i]!.x, trail[i]!.y, trail[i]!.life)
-  }
-
-  material.uniforms.uReveal!.value = reveal
-  material.uniforms.uDissolve!.value = Math.min(dissolve, 1)
-  material.uniforms.uTime!.value = t
-  renderer.render(scene, camera)
-}
-
-function loop(time: number) {
-  if (document.hidden) {
-    raf = requestAnimationFrame(loop)
-    return
-  }
-  draw(time)
-  raf = requestAnimationFrame(loop)
 }
 
 function pushTrail(clientX: number, clientY: number) {
@@ -265,29 +173,111 @@ function pushTrail(clientX: number, clientY: number) {
   const rect = el.getBoundingClientRect()
   const lx = clientX - rect.left
   const ly = clientY - rect.top
-  if (lx < -40 || ly < -40 || lx > rect.width + 40 || ly > rect.height + 40) return
+  if (lx < -60 || ly < -60 || lx > rect.width + 60 || ly > rect.height + 60) return
+
+  const now = performance.now()
+  if (now - lastTrailAt < 13) return
+  lastTrailAt = now
+
   const wx = lx - rect.width / 2
   const wy = rect.height / 2 - ly
-  const prev = trail[trailHead]
-  if (prev) {
-    const mx = prev.x + (wx - prev.x) * 0.5
-    const my = prev.y + (wy - prev.y) * 0.5
-    trailHead = (trailHead + 1) % TRAIL
-    trail[trailHead] = { x: mx, y: my, life: 1 }
-  }
   trailHead = (trailHead + 1) % TRAIL
-  trail[trailHead] = { x: wx, y: wy, life: 1 }
+  const point = trail[trailHead]!
+  point.x = wx
+  point.y = wy
+  point.life = 1
 }
 
 function onPointerMove(e: PointerEvent) {
+  if (!visible) return
   pushTrail(e.clientX, e.clientY)
 }
 
 function onScroll() {
-  const y = window.scrollY || 0
-  const delta = Math.abs(y - lastScroll)
-  lastScroll = y
-  scrollBoost = Math.max(scrollBoost, Math.min(delta / 90, 1))
+  scrollY = window.scrollY || 0
+  const delta = Math.abs(scrollY - lastScroll)
+  lastScroll = scrollY
+  if (delta < 40) scrollBoost = Math.max(scrollBoost, Math.min(delta / 90, 1))
+}
+
+function draw(now: number, dt: number) {
+  if (!ctx) return
+
+  const t = (now - start) / 1000
+  const step = dt / 16.7
+
+  if (loaded.value && !reduced) reveal = Math.min(1, reveal + dt / 900)
+
+  const target = reduced ? 0 : Math.min(1, scrollY / Math.max(1, viewportH * 0.92))
+  dissolve += (target - dissolve) * Math.min(1, dt / 120)
+  scrollBoost *= Math.pow(0.86, step)
+  if (scrollBoost < 0.001) scrollBoost = 0
+
+  for (const p of trail) p.life *= Math.pow(0.9, step)
+
+  ctx.clearRect(0, 0, W, H)
+  if (!count) return
+
+  const activeTrails: TrailPoint[] = []
+  for (const p of trail) if (p.life > 0.01) activeTrails.push(p)
+
+  const scrollFade = 1 - dissolve * 0.82
+
+  for (let i = 0; i < count; i++) {
+    const p = particles[i]!
+    const progRaw = Math.max(0, Math.min(1, (reveal - p.delay) / 0.58))
+    const prog = 1 - Math.pow(1 - progRaw, 3)
+    if (prog <= 0) {
+      drawA[i] = 0
+      continue
+    }
+
+    const scatter = 26 + p.tone * 300
+    let x = p.hx + p.dx * scatter * (1 - prog)
+    let y = p.hy + p.dy * scatter * (1 - prog)
+
+    const drift = t * p.speed
+    x += Math.sin(drift + p.seed * 6.2831) * p.amp * (0.35 + prog * 0.65)
+    y += Math.cos(drift * 1.17 + p.seed * 8) * p.amp * 0.8 * (0.35 + prog * 0.65)
+
+    for (const point of activeTrails) {
+      const ddx = x - point.x
+      const ddy = y - point.y
+      const d2 = ddx * ddx + ddy * ddy
+      if (d2 < 8100 && d2 > 0.0001) {
+        const d = Math.sqrt(d2)
+        const force = (1 - d / 90) * point.life
+        const push = (force * 38) / d
+        x += ddx * push
+        y += ddy * push
+      }
+    }
+
+    const burst = dissolve + scrollBoost * 0.55
+    x += p.dx * burst * (70 + p.tone * 240)
+    y += p.dy * burst * (70 + p.tone * 240)
+
+    drawX[i] = x
+    drawY[i] = y
+    drawA[i] = (0.52 + p.tone * 0.48) * prog * scrollFade
+    drawS[i] = p.size * (0.35 + prog * 0.65) * 2.1
+  }
+
+  const alphas = [0.28, 0.58, 0.92]
+  ctx.fillStyle = 'rgb(241, 248, 244)'
+
+  for (let bucket = 0; bucket < 3; bucket++) {
+    ctx.globalAlpha = alphas[bucket]!
+    for (let i = 0; i < count; i++) {
+      const a = drawA[i]!
+      const b = a < 0.3 ? 0 : a < 0.62 ? 1 : 2
+      if (b !== bucket || a <= 0.02) continue
+      const s = drawS[i]!
+      ctx.fillRect(drawX[i]! - s / 2, drawY[i]! - s / 2, s, s)
+    }
+  }
+
+  ctx.globalAlpha = 1
 }
 
 function scheduleRebuild() {
@@ -298,83 +288,68 @@ function scheduleRebuild() {
 }
 
 function onResize() {
-  resizeRenderer()
+  viewportH = window.innerHeight || 1
   scheduleRebuild()
 }
 
+useFrameLoop(
+  (now, dt) => draw(now, dt),
+  () => !reduced && visible && loaded.value
+)
+
 onMounted(async () => {
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  viewportH = window.innerHeight || 1
+  scrollY = window.scrollY || 0
+  lastScroll = scrollY
   const el = canvasEl.value
-  if (!el) return
-
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas: el,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance'
-    })
-    renderer.setClearColor(0x000000, 0)
-  } catch {
+  if (!el) {
     failed.value = true
     return
   }
 
-  scene = new THREE.Scene()
-  camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
-  camera.position.z = 10
-
   try {
     await Promise.race([
       document.fonts?.load('600 120px "General Sans"'),
-      new Promise((resolve) => setTimeout(resolve, 1600))
+      new Promise((resolve) => setTimeout(resolve, 1500))
     ])
   } catch {
-    /* font fallback is fine */
+    /* the fallback face is fine */
   }
 
   buildParticles()
   start = performance.now()
-  draw(start)
-
-  if (!reduced) {
-    raf = requestAnimationFrame(loop)
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResize)
-
-    const nuxtApp = useNuxtApp() as any
-    const lenis = nuxtApp.$lenis
-    if (lenis?.on) {
-      const handler = ({ velocity }: { velocity: number }) => {
-        scrollBoost = Math.max(scrollBoost, Math.min(Math.abs(velocity) / 45, 1))
-      }
-      lenis.on('scroll', handler)
-      lenisOff = () => lenis.off?.('scroll', handler)
-    }
-  } else {
+  if (reduced) {
     reveal = 1
-    draw(start)
+    draw(start, 16)
   }
+
+  const holderEl = holder.value
+  if (holderEl && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        visible = !!entries[0]?.isIntersecting
+      },
+      { threshold: 0.01 }
+    )
+    observer.observe(holderEl)
+  }
+
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onResize)
+  document.fonts?.ready.then(() => scheduleRebuild())
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
   if (resizeTimer) clearTimeout(resizeTimer)
+  observer?.disconnect()
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
-  lenisOff?.()
-  geometry?.dispose()
-  material?.dispose()
-  renderer?.dispose()
-  if (renderer) renderer.forceContextLoss?.()
-  geometry = null
-  material = null
-  renderer = null
-  scene = null
-  points = null
-  camera = null
+  particles = []
+  count = 0
+  ctx = null
 })
 </script>
 

@@ -18,12 +18,12 @@ let buffer: WebGLBuffer | null = null
 let uRes: WebGLUniformLocation | null = null
 let uTime: WebGLUniformLocation | null = null
 let uSeed: WebGLUniformLocation | null = null
-let raf = 0
 let start = 0
 let current = props.startAt
 let lastEmit = 0
 let visible = true
 let observer: IntersectionObserver | null = null
+let resizeObserver: ResizeObserver | null = null
 let reduced = false
 
 const vertexSource = `
@@ -192,7 +192,7 @@ function compile(type: number, source: string) {
 function resize() {
   const el = canvasEl.value
   if (!el || !gl || !program) return
-  const dpr = props.quality === 'thumb' ? 1 : Math.min(window.devicePixelRatio || 1, 1.35)
+  const dpr = props.quality === 'thumb' ? 1 : Math.min(window.devicePixelRatio || 1, 1.2)
   const w = Math.max(1, Math.floor(el.clientWidth * dpr))
   const h = Math.max(1, Math.floor(el.clientHeight * dpr))
   if (el.width !== w || el.height !== h) {
@@ -205,23 +205,22 @@ function resize() {
 
 function draw() {
   if (!gl || !program) return
-  resize()
   gl.uniform1f(uTime, current)
   gl.drawArrays(gl.TRIANGLES, 0, 6)
 }
 
-function tick(now: number) {
-  if (visible && props.playing) {
+useFrameLoop(
+  (now) => {
     current = props.startAt + (now - start) / 1000
     if (props.duration > 0) current = current % props.duration
     if (now - lastEmit > 120) {
       emit('time', current)
       lastEmit = now
     }
-  }
-  draw()
-  raf = requestAnimationFrame(tick)
-}
+    draw()
+  },
+  () => visible && props.playing && !reduced
+)
 
 function seek(value: number) {
   current = Math.max(0, Math.min(props.duration, value))
@@ -281,7 +280,6 @@ onMounted(() => {
   draw()
 
   if (reduced) return
-  raf = requestAnimationFrame(tick)
 
   if ('IntersectionObserver' in window) {
     observer = new IntersectionObserver(
@@ -292,13 +290,19 @@ onMounted(() => {
     )
     observer.observe(el)
   }
-  window.addEventListener('resize', resize)
+
+  if ('ResizeObserver' in window) {
+    resizeObserver = new ResizeObserver(() => {
+      resize()
+      if (!props.playing) draw()
+    })
+    resizeObserver.observe(el)
+  }
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
   observer?.disconnect()
-  window.removeEventListener('resize', resize)
+  resizeObserver?.disconnect()
   if (gl) {
     if (program) gl.deleteProgram(program)
     if (buffer) gl.deleteBuffer(buffer)

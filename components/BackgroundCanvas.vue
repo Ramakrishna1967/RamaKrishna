@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const canvasEl = ref<HTMLCanvasElement | null>(null)
-let raf = 0
 let gl: WebGLRenderingContext | null = null
 let program: WebGLProgram | null = null
 let buffer: WebGLBuffer | null = null
@@ -8,14 +7,12 @@ let uRes: WebGLUniformLocation | null = null
 let uTime: WebGLUniformLocation | null = null
 let uPointer: WebGLUniformLocation | null = null
 let start = 0
-let width = 1
-let height = 1
 let failed = false
+let lastDraw = 0
 const reduced = process.client ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
 const pointer = { x: 0.5, y: 0.55 }
 let targetX = 0.5
 let targetY = 0.55
-let visible = true
 
 const vertexSource = `
 attribute vec2 aPos;
@@ -109,10 +106,6 @@ void main() {
   col *= 0.35 + 0.65 * vig;
   col *= 0.55 + 0.45 * smoothstep(0.0, 0.45, uv.y);
 
-  // film grain baked into the field
-  float g = hash(gl_FragCoord.xy * 0.73 + fract(uTime * 0.4) * 271.0);
-  col += (g - 0.5) * 0.035;
-
   gl_FragColor = vec4(max(col, 0.0), 1.0);
 }
 `
@@ -133,11 +126,11 @@ function compile(type: number, source: string) {
 function resize() {
   const el = canvasEl.value
   if (!el || !gl || !program) return
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-  width = Math.max(1, window.innerWidth)
-  height = Math.max(1, window.innerHeight)
-  const w = Math.floor(width * dpr)
-  const h = Math.floor(height * dpr)
+  // the field is a soft gradient — render it below CSS resolution
+  // and let the browser upscale. Same look, a fraction of the pixels.
+  const scale = window.innerWidth < 760 ? 0.55 : 0.68
+  const w = Math.floor(Math.max(1, window.innerWidth) * scale)
+  const h = Math.floor(Math.max(1, window.innerHeight) * scale)
   if (el.width !== w || el.height !== h) {
     el.width = w
     el.height = h
@@ -155,24 +148,19 @@ function draw(time: number) {
   gl.drawArrays(gl.TRIANGLES, 0, 6)
 }
 
-function loop(time: number) {
-  if (!visible || !gl) return
-  draw(time)
-  raf = requestAnimationFrame(loop)
-}
-
 function onPointer(e: PointerEvent) {
   targetX = e.clientX / Math.max(window.innerWidth, 1)
   targetY = 1 - e.clientY / Math.max(window.innerHeight, 1)
 }
 
-function onVisibility() {
-  visible = !document.hidden
-  if (visible && gl && !reduced) {
-    cancelAnimationFrame(raf)
-    raf = requestAnimationFrame(loop)
-  }
-}
+useFrameLoop(
+  (now) => {
+    if (now - lastDraw < 33) return
+    lastDraw = now
+    draw(now)
+  },
+  () => !reduced && !!gl
+)
 
 onMounted(() => {
   const el = canvasEl.value
@@ -224,20 +212,16 @@ onMounted(() => {
   start = performance.now()
   draw(start)
 
-  if (reduced) return
-
-  raf = requestAnimationFrame(loop)
+  if (!reduced) {
+    window.addEventListener('pointermove', onPointer, { passive: true })
+  }
   window.addEventListener('resize', resize)
-  window.addEventListener('pointermove', onPointer, { passive: true })
-  document.addEventListener('visibilitychange', onVisibility)
   if (document.fonts?.ready) document.fonts.ready.then(resize)
 })
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
   window.removeEventListener('resize', resize)
   window.removeEventListener('pointermove', onPointer)
-  document.removeEventListener('visibilitychange', onVisibility)
   if (gl) {
     if (program) gl.deleteProgram(program)
     if (buffer) gl.deleteBuffer(buffer)

@@ -2,6 +2,41 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
+function splitWords(el: HTMLElement) {
+  if (el.dataset.splitDone === 'true') return []
+
+  const text = el.textContent ?? ''
+  if (!text.trim()) return []
+
+  const parts = text.split(/(\s+)/)
+  const inners: HTMLElement[] = []
+
+  el.textContent = ''
+
+  for (const part of parts) {
+    if (!part) continue
+
+    if (/^\s+$/.test(part)) {
+      el.appendChild(document.createTextNode(' '))
+      continue
+    }
+
+    const mask = document.createElement('span')
+    mask.className = 'split-word'
+
+    const inner = document.createElement('span')
+    inner.className = 'split-word__inner'
+    inner.textContent = part
+
+    mask.appendChild(inner)
+    el.appendChild(mask)
+    inners.push(inner)
+  }
+
+  el.dataset.splitDone = 'true'
+  return inners
+}
+
 export default defineNuxtPlugin((nuxtApp) => {
   if (import.meta.server) return
 
@@ -51,13 +86,32 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
 
     if (!reduce) {
+      // ---- word-mask reveals -------------------------------------------
+      document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
+        const inners = splitWords(el)
+        if (!inners.length) return
+
+        gsap.from(inners, {
+          yPercent: 118,
+          duration: 1.05,
+          ease: 'power4.out',
+          stagger: 0.028,
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            once: true
+          }
+        })
+      })
+
       // ---- case stack ---------------------------------------------------
       const articles = Array.from(document.querySelectorAll<HTMLElement>('.case'))
 
       articles.forEach((article, i) => {
         const pin = article.querySelector<HTMLElement>('.case-pin')
-        const media = article.querySelector<HTMLElement>('.case-media')
         const name = article.querySelector<HTMLElement>('.case-name')
+        const shade = article.querySelector<HTMLElement>('.case-shade')
+        const thumbs = article.querySelector<HTMLElement>('.case-thumbs')
         const isLast = i === articles.length - 1
 
         gsap.fromTo(
@@ -75,7 +129,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           }
         )
 
-        if (!isLast && pin && media) {
+        if (!isLast && pin) {
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: article,
@@ -85,8 +139,49 @@ export default defineNuxtPlugin((nuxtApp) => {
             }
           })
           tl.to(pin, { scale: 0.94, yPercent: -3, ease: 'none' }, 0)
-          tl.to(media, { filter: 'brightness(0.42) saturate(0.85)', ease: 'none' }, 0)
-          tl.to(name, { opacity: 0.15, ease: 'none' }, 0)
+          if (shade) tl.to(shade, { opacity: 0.72, ease: 'none' }, 0)
+          if (name) tl.to(name, { opacity: 0.15, ease: 'none' }, 0)
+        }
+
+        // pointer depth on the thumbnail strip — transform only, no filters
+        if (pin && thumbs) {
+          gsap.set(thumbs, { xPercent: -50, yPercent: -50 })
+          const moveX = gsap.quickTo(thumbs, 'x', { duration: 0.9, ease: 'power3.out' })
+          const moveY = gsap.quickTo(thumbs, 'y', { duration: 0.9, ease: 'power3.out' })
+
+          pin.addEventListener('pointermove', (event) => {
+            const rect = pin.getBoundingClientRect()
+            moveX(((event.clientX - rect.left) / rect.width - 0.5) * 28)
+            moveY(((event.clientY - rect.top) / rect.height - 0.5) * 20)
+          })
+
+          pin.addEventListener('pointerleave', () => {
+            moveX(0)
+            moveY(0)
+          })
+        }
+      })
+
+      // ---- hero parallax ------------------------------------------------
+      gsap.to('.particle-title', {
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      })
+
+      gsap.to('.hero-head', {
+        yPercent: -7,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
         }
       })
 
@@ -157,6 +252,23 @@ export default defineNuxtPlugin((nuxtApp) => {
           }
         }
       )
+
+      // ---- magnetic controls -------------------------------------------
+      document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+        const moveX = gsap.quickTo(el, 'x', { duration: 0.55, ease: 'power3.out' })
+        const moveY = gsap.quickTo(el, 'y', { duration: 0.55, ease: 'power3.out' })
+
+        el.addEventListener('pointermove', (event) => {
+          const rect = el.getBoundingClientRect()
+          moveX(((event.clientX - rect.left) / rect.width - 0.5) * 14)
+          moveY(((event.clientY - rect.top) / rect.height - 0.5) * 10)
+        })
+
+        el.addEventListener('pointerleave', () => {
+          moveX(0)
+          moveY(0)
+        })
+      })
     }
 
     // deep link helper: /?to=about (handy for review + sharing)

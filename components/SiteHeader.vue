@@ -6,7 +6,7 @@ const loaded = useState('loaded', () => false)
 
 <template>
   <header class="site-header" :class="{ 'is-ready': loaded }">
-    <a class="start-link" :href="`mailto:${profile.email}?subject=Project%20enquiry`">
+    <a class="start-link" :href="`mailto:${profile.email}?subject=Project%20enquiry`" data-cursor="MAIL" data-magnetic>
       <span class="start-link__mask">
         <span class="start-link__text">START A PROJECT</span>
         <span class="start-link__text start-link__text--ghost" aria-hidden="true">START A PROJECT</span>

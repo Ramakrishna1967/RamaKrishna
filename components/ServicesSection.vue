@@ -7,7 +7,7 @@ import { services } from '~/data/content'
     <div class="services-head">
       <h2 class="meta">SERVICES</h2>
       <p class="meta services-head__note">Every technical layer of a system</p>
-      <p class="meta services-head__index" aria-hidden="true">/04</p>
+      <p class="meta services-head__index" aria-hidden="true">/05</p>
     </div>
 
     <ul class="sr-only">

@@ -35,7 +35,7 @@ onMounted(() => {
   document.body.classList.add('is-locked')
   nuxtApp.$lenis?.stop()
 
-  const duration = 2000
+  const duration = 1400
   const start = performance.now()
   let finished = false
 
@@ -50,7 +50,7 @@ onMounted(() => {
       done.value = true
       document.body.classList.remove('is-locked')
       nuxtApp.$lenis?.start()
-    }, 1250)
+    }, 1050)
   }
 
   // Timer-driven so a throttled tab can never freeze the loader.

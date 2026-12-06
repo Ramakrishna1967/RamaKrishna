@@ -22,7 +22,7 @@ const reelOpen = ref(false)
         <p>{{ about.reelRange }}</p>
       </div>
 
-      <button class="reel" type="button" :aria-label="about.reelCta" aria-haspopup="dialog" @click="reelOpen = true">
+      <button class="reel" type="button" :aria-label="about.reelCta" aria-haspopup="dialog" data-cursor="PLAY" @click="reelOpen = true">
         <div class="reel-media">
           <ReelCanvas :playing="!reelOpen" quality="thumb" />
         </div>

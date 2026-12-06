@@ -30,7 +30,7 @@ const loaded = useState('loaded', () => false)
       <ParticleTitle text="RAMA KRISHNA" />
 
       <div class="hero-bottom">
-        <button class="hero-scroll" type="button" @click="scrollTo('#about')">
+        <button class="hero-scroll" type="button" data-cursor="SCROLL" @click="scrollTo('#about')">
           <span>{{ hero.scroll }}</span>
           <span class="hero-scroll__line" aria-hidden="true" />
         </button>

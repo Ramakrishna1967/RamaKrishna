@@ -16,8 +16,7 @@ const seedMap: Record<CaseStudy['art'], number> = {
   parallel: 207,
   blocks: 331,
   graph: 487,
-  flow: 617,
-  shadow: 743
+  flow: 617
 }
 
 const art = computed(() => {
@@ -267,7 +266,7 @@ const art = computed(() => {
       </g>
 
       <!-- CROWD FLOW -->
-      <g v-else-if="variant === 'flow'" class="art-flow">
+      <g v-else class="art-flow">
         <ellipse cx="1090" cy="520" rx="620" ry="380" :fill="`url(#flow-glow)`" opacity="0.72" />
         <g fill="none" stroke="#8fded2" :stroke-opacity="'0.2'" stroke-width="1">
           <path v-for="(c, i) in art.curves" :key="i" :d="c.d" :stroke-opacity="c.hot ? 0.5 : 0.14" :stroke-width="c.hot ? 1.7 : 1" />
@@ -290,39 +289,6 @@ const art = computed(() => {
         </g>
         <text x="120" y="806" fill="#9fe6d9" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
           CROWD FLOW / SENSE — SIMULATE — REROUTE
-        </text>
-      </g>
-
-      <!-- SHADOW -->
-      <g v-else class="art-shadow">
-        <radialGradient id="shadow-eclipse" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#021012" stop-opacity="1" />
-          <stop offset="60%" stop-color="#03181a" stop-opacity="0.95" />
-          <stop offset="78%" stop-color="#7fe3d3" stop-opacity="0.22" />
-          <stop offset="88%" stop-color="#03181a" stop-opacity="0.4" />
-          <stop offset="100%" stop-color="#02090a" stop-opacity="0" />
-        </radialGradient>
-        <circle cx="800" cy="460" r="560" fill="url(#shadow-eclipse)" />
-        <g fill="none" stroke="#9fe6d9" stroke-opacity="0.18">
-          <circle cx="800" cy="460" r="290" />
-          <circle cx="800" cy="460" r="360" stroke-opacity="0.1" />
-          <circle cx="800" cy="460" r="430" stroke-opacity="0.06" />
-        </g>
-        <g>
-          <path d="M 770 290 C 750 380 752 540 770 630 C 790 660 810 660 830 630 C 848 540 850 380 830 290 Z" fill="#9fe6d9" fill-opacity="0.16" />
-          <path d="M 770 290 C 750 380 752 540 770 630" fill="none" stroke="#d8fff7" stroke-opacity="0.42" stroke-width="1.4" />
-          <path d="M 830 290 C 850 380 848 540 830 630" fill="none" stroke="#d8fff7" stroke-opacity="0.42" stroke-width="1.4" />
-          <ellipse cx="800" cy="460" rx="180" ry="300" fill="#7fe3d3" fill-opacity="0.09" filter="url(#shadow-blur)" />
-        </g>
-        <g font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">
-          <rect x="110" y="650" width="360" height="140" rx="6" fill="#041416" fill-opacity="0.8" stroke="#9fe6d9" stroke-opacity="0.25" />
-          <text x="132" y="680" fill="#c9f3eb">shadow.exe — plan</text>
-          <text x="132" y="708" fill="#9fe6d9" fill-opacity="0.6">01 open reports.xlsx</text>
-          <text x="132" y="732" fill="#9fe6d9" fill-opacity="0.6">02 summarise → email</text>
-          <text x="132" y="756" fill="#ffcfc2">ctrl + alt + esc  /  stop</text>
-        </g>
-        <text x="120" y="120" fill="#9fe6d9" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
-          SHADOW / AGENTS FOR YOUR PC
         </text>
       </g>
 

@@ -29,12 +29,12 @@ const tones = ['rama', 'shadow', 'open']
 
     <div class="team-content">
       <div class="team-top">
-        <p class="meta">/05</p>
+        <p class="meta">/06</p>
         <p class="meta team-top__label">RAMA KRISHNA</p>
         <h2 class="meta team-top__title">THE TEAM</h2>
       </div>
 
-      <p class="team-intro fx-text" data-reveal>{{ team.intro }}</p>
+      <p class="team-intro" data-reveal data-split>{{ team.intro }}</p>
 
       <div class="team-members">
         <article
@@ -48,7 +48,7 @@ const tones = ['rama', 'shadow', 'open']
           <p class="meta team-member__role">{{ member.role }}</p>
           <h3 class="team-member__name">{{ member.name }}</h3>
           <p class="team-member__line">{{ member.line }}</p>
-          <a class="team-member__link" :href="member.link" :target="member.link.startsWith('http') ? '_blank' : undefined" rel="noopener noreferrer">
+          <a class="team-member__link" :href="member.link" :target="member.link.startsWith('http') ? '_blank' : undefined" rel="noopener noreferrer" data-cursor="OPEN">
             {{ member.linkLabel }}
             <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
               <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" />

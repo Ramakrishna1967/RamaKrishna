@@ -24,7 +24,7 @@ function go(href: string) {
 
         <div class="footer-email">
           <span class="footer-email__label">E:</span>
-          <a class="footer-email__link" :href="`mailto:${profile.email}`">{{ profile.email }}</a>
+          <a class="footer-email__link" :href="`mailto:${profile.email}`" data-cursor="MAIL" data-magnetic>{{ profile.email }}</a>
         </div>
 
         <div class="footer-separator" />
@@ -49,6 +49,7 @@ function go(href: string) {
               :href="item.href"
               target="_blank"
               rel="noopener noreferrer"
+              data-cursor="OPEN"
             >
               <span>{{ item.label }}</span>
               <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="0.9" aria-hidden="true">
@@ -63,7 +64,7 @@ function go(href: string) {
           </div>
         </div>
 
-        <div class="footer-wordmark fx-text" aria-hidden="true">{{ footer.brand }}</div>
+        <div class="footer-wordmark" aria-hidden="true">{{ footer.brand }}</div>
 
         <div class="footer-credits">
           <span>{{ footer.credits }}</span>

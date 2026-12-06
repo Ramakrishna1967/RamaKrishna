@@ -44,7 +44,7 @@ export default defineNuxtConfig({
       noscript: [
         {
           innerHTML:
-            '<style>[data-reveal]{opacity:1!important;transform:none!important}.line-mask>span{transform:none!important}</style>'
+            '<style>[data-reveal]{opacity:1!important;transform:none!important}.gh-cell{opacity:1!important;animation:none!important}.line-mask>span{transform:none!important}</style>'
         }
       ]
     }

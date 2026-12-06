@@ -3,6 +3,7 @@
     <HeroSection />
     <AboutSection />
     <CasesSection />
+    <GithubSection />
     <ServicesSection />
     <TeamSection />
     <ContactFooter />

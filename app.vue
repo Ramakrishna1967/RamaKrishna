@@ -38,5 +38,9 @@ useHead({
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+
+    <ScrollHud />
+    <PerfHud />
+    <CursorFollower />
   </div>
 </template>

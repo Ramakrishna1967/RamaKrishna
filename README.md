@@ -1,6 +1,6 @@
 # Rama Krishna — Portfolio
 
-Personal portfolio for Rama Krishna, AI engineer. Built with Nuxt 3, Three.js, GSAP and Lenis.
+Personal portfolio for Rama Krishna, AI engineer. Built with Nuxt 3, GSAP and Lenis.
 
 ## Requirements
 
@@ -34,14 +34,23 @@ Set `PORT` to override the default port.
 
 Canonical URLs, Open Graph URLs and the sitemap are derived from the incoming request origin, so the site works on any host without configuration. `robots.txt` and `sitemap.xml` are served by Nitro routes.
 
+## GitHub contributions
+
+The contribution graph reads from `server/routes/api/contributions.get.ts`, which proxies the public `github-contributions-api.jogruber.de` endpoint for `Ramakrishna1967`.
+
+- The route keeps a six-hour in-memory cache per range.
+- `data/contributions-fallback.json` is a committed snapshot used for instant server render and when the upstream API is unreachable. Refresh it when the numbers should be current.
+- The client only requests a range when its tab is selected, so the initial page load fetches nothing extra.
+
 ## Structure
 
 - `pages/index.vue` — single-page composition
-- `components/` — sections, canvas layers and overlays
+- `components/` — sections, canvas layers, cursor, HUD and overlays
+- `composables/useFrameLoop.ts` — one shared rAF loop for every canvas
 - `data/content.ts` — profile, case studies, services, team and footer copy
 - `assets/css/main.css` — design system and responsive rules
-- `plugins/motion.client.ts` — smooth scroll and scroll-triggered motion
-- `server/routes/` — robots and sitemap
+- `plugins/motion.client.ts` — smooth scroll, scroll reveals and magnetic controls
+- `server/routes/` — robots, sitemap and the contributions proxy
 - `public/` — fonts, favicon and social image
 
 ## Deploy
