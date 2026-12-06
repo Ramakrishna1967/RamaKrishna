@@ -1,48 +1,58 @@
-# Rama Krishna | AI Engineer & Systems Builder
+# Rama Krishna · Portfolio
 
-> Personal portfolio and systems lab of **Rama Krishna** — AI Engineer specializing in multi-agent orchestration, agent observability, Graph RAG, and production systems.
+Personal portfolio for Rama Krishna, AI engineer. Built with Nuxt 3, GSAP and Lenis.
 
----
+## Requirements
 
-## ⚡ Tech Stack & Architecture
+- Node.js 20+
+- pnpm 9+
 
-- **Core**: Vanilla HTML5, CSS3, JavaScript (ES6+)
-- **Audio Synthesis**: Web Audio API Procedural Synthesizer
-- **Visuals & Acceleration**: HTML5 Canvas Particle Engine & Organic SVG Turbulence Filters
-- **Live Integrations**: Real-Time GitHub Contributions Graph & REST endpoints
-- **Dependencies**: **0 external runtime dependencies** (Ultra-fast, 100% self-contained)
+## Development
 
----
-
-## 📂 Structure
-
-```text
-├── index.html       # Semantic layout, SEO metadata, accessible sections
-├── style.css        # Cyber-minimalist design system, fluid responsive tokens
-├── app.js           # Synth sound engine, live GitHub calendar, particle starfield, project matrix
-└── README.md        # Portfolio repository documentation
+```bash
+pnpm install
+pnpm dev
 ```
 
----
+The site runs at `http://localhost:3000`.
 
-## 🚀 Selected Repositories
+## Build
 
-1. **[Oxly](https://github.com/Ramakrishna1967/Oxly)** — Multi-Agent PR Review System with dynamic router and isolated specialized sub-agents.
-2. **[Swarm](https://github.com/Ramakrishna1967/Swarm)** — Real-Time Agent Observability Platform with WebSocket telemetry & token burn rate monitoring.
-3. **[Oracle](https://github.com/Ramakrishna1967/Oracle)** — Hybrid Graph RAG Engine with Neo4j Knowledge Graph, pgvector, and AST semantic chunking.
-4. **[Arena](https://github.com/Ramakrishna1967/Arena)** — Multi-Agent Competitive Simulation Engine with ELO rating tracker and tournament orchestrator.
-5. **[Construct](https://github.com/Ramakrishna1967)** — Spec-Driven Agentic Scaffold Generator with dry-run validation and AST syntax verification.
-6. **[CodeViz](https://github.com/Ramakrishna1967)** — Interactive AST-Driven Codebase Visualizer with live dependency graph canvas.
-7. **[GitGraph](https://github.com/Ramakrishna1967)** — Repository Timeline & Branch Graph Analyzer with commit velocity heatmaps.
-8. **[ScamSense](https://github.com/Ramakrishna1967)** — Multimodal Scam & Phishing Detection Pipeline with heuristic anomaly classification.
-9. **[CrowdFlow Optimizer](https://github.com/Ramakrishna1967/CrowdFlow)** — Real-Time Density Estimation & Dynamic Flow Optimization Engine.
-10. **[EchoMind](https://github.com/Ramakrishna1967/Echomind)** — Autonomous Memory-Augmented Conversational Agent with hierarchical retrieval.
+```bash
+pnpm build
+```
 
----
+The production server is written to `.output/server/index.mjs`:
 
-## 📬 Connect
+```bash
+node .output/server/index.mjs
+```
 
-- **GitHub**: [github.com/Ramakrishna1967](https://github.com/Ramakrishna1967)
-- **X (Twitter)**: [x.com/1967krish](https://x.com/1967krish)
-- **LinkedIn**: [linkedin.com/in/ramakrishna-d-](https://linkedin.com/in/ramakrishna-d-)
-- **Email**: [dumpetiiramakrishna@gmail.com](mailto:dumpetiiramakrishna@gmail.com)
+Set `PORT` to override the default port.
+
+## Metadata
+
+Canonical URLs, Open Graph URLs and the sitemap are derived from the incoming request origin, so the site works on any host without configuration. `robots.txt` and `sitemap.xml` are served by Nitro routes.
+
+## GitHub contributions
+
+The contribution graph reads from `server/routes/api/contributions.get.ts`, which proxies the public `github-contributions-api.jogruber.de` endpoint for `Ramakrishna1967`.
+
+- The route keeps a six-hour in-memory cache per range.
+- `data/contributions-fallback.json` is a committed snapshot used for instant server render and when the upstream API is unreachable. Refresh it when the numbers should be current.
+- The client only requests a range when its tab is selected, so the initial page load fetches nothing extra.
+
+## Structure
+
+- `pages/index.vue`: single-page composition
+- `components/`: sections, canvas layers, cursor, HUD and overlays
+- `composables/useFrameLoop.ts`: one shared rAF loop for every canvas
+- `data/content.ts`: profile, case studies, services, team and footer copy
+- `assets/css/main.css`: design system and responsive rules
+- `plugins/motion.client.ts`: smooth scroll, scroll reveals and magnetic controls
+- `server/routes/`: robots, sitemap and the contributions proxy
+- `public/`: fonts, favicon and social image
+
+## Deploy
+
+Any Node.js host that can run Nitro output works. Build with `pnpm build`, then run `.output/server/index.mjs`.
