@@ -1,4 +1,4 @@
-# Rama Krishna — Portfolio
+# Rama Krishna · Portfolio
 
 Personal portfolio for Rama Krishna, AI engineer. Built with Nuxt 3, GSAP and Lenis.
 
@@ -44,14 +44,14 @@ The contribution graph reads from `server/routes/api/contributions.get.ts`, whic
 
 ## Structure
 
-- `pages/index.vue` — single-page composition
-- `components/` — sections, canvas layers, cursor, HUD and overlays
-- `composables/useFrameLoop.ts` — one shared rAF loop for every canvas
-- `data/content.ts` — profile, case studies, services, team and footer copy
-- `assets/css/main.css` — design system and responsive rules
-- `plugins/motion.client.ts` — smooth scroll, scroll reveals and magnetic controls
-- `server/routes/` — robots, sitemap and the contributions proxy
-- `public/` — fonts, favicon and social image
+- `pages/index.vue`: single-page composition
+- `components/`: sections, canvas layers, cursor, HUD and overlays
+- `composables/useFrameLoop.ts`: one shared rAF loop for every canvas
+- `data/content.ts`: profile, case studies, services, team and footer copy
+- `assets/css/main.css`: design system and responsive rules
+- `plugins/motion.client.ts`: smooth scroll, scroll reveals and magnetic controls
+- `server/routes/`: robots, sitemap and the contributions proxy
+- `public/`: fonts, favicon and social image
 
 ## Deploy
 

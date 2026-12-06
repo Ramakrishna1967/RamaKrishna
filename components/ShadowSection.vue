@@ -31,7 +31,7 @@ const agents = [
 
 const terminalScripts = [
   {
-    title: 'shadow — deploy',
+    title: 'shadow / deploy',
     lines: [
       '> shadow.deploy("research-agent")',
       '  provisioning tools …',
@@ -43,7 +43,7 @@ const terminalScripts = [
     right: 'DEPLOYING'
   },
   {
-    title: 'shadow — customize',
+    title: 'shadow / customize',
     lines: [
       '> shadow.customize("research-agent")',
       '  tools: browser, files',
@@ -55,7 +55,7 @@ const terminalScripts = [
     right: 'CONFIGURED'
   },
   {
-    title: 'shadow — run',
+    title: 'shadow / run',
     lines: [
       '> shadow.run("build-agent")',
       '  reading screen …',
@@ -67,7 +67,7 @@ const terminalScripts = [
     right: 'RUNNING'
   },
   {
-    title: 'shadow — report',
+    title: 'shadow / report',
     lines: [
       '> shadow.report()',
       '  research-agent ✓ done',
@@ -731,7 +731,7 @@ onBeforeUnmount(() => {
           <span>{{ shadow.beats[beatIndex]?.index }}</span> {{ shadow.beats[beatIndex]?.label }}
         </p>
         <h2 id="shadow-title" class="shadow-title">
-          <span class="sr-only">{{ shadow.title }} — </span>{{ shadow.headline }}
+          <span class="sr-only">{{ shadow.title }}: </span>{{ shadow.headline }}
         </h2>
         <p class="shadow-body" data-reveal>{{ shadow.body }}</p>
 

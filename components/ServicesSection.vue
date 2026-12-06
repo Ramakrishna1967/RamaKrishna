@@ -12,7 +12,7 @@ import { services } from '~/data/content'
 
     <ul class="sr-only">
       <li v-for="service in services" :key="service.index">
-        {{ service.title }} — {{ service.body }}
+        {{ service.title }}: {{ service.body }}
       </li>
     </ul>
 

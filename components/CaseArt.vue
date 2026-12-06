@@ -172,7 +172,7 @@ const art = computed(() => {
           <circle :cx="120 + n * 188" :cy="540 + Math.sin(n * 2.1) * 40" r="16" fill="none" stroke="#7fe3d3" stroke-opacity="0.35" />
         </g>
         <text x="120" y="806" fill="#9fe6d9" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
-          OXLY / TRACE EXPLORER — LIVE RUN 04
+          OXLY / TRACE EXPLORER / LIVE RUN 04
         </text>
       </g>
 
@@ -208,7 +208,7 @@ const art = computed(() => {
           <text x="820" y="460" text-anchor="middle" fill="#8fded2" font-family="ui-monospace, monospace" font-size="9" letter-spacing="1">CONTRACT OK</text>
         </g>
         <text x="120" y="806" fill="#9fe6d9" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
-          SWARM / 08 WORKTREES — 02 CONFLICTS CAUGHT
+          SWARM / 08 WORKTREES / 02 CONFLICTS CAUGHT
         </text>
       </g>
 
@@ -231,7 +231,7 @@ const art = computed(() => {
           <text x="1142" y="312" fill="#8fded2">status: building</text>
         </g>
         <text x="120" y="806" fill="#9fe6d9" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
-          CONSTRUCT / FOUR AGENTS — ONE SUPERVISOR
+          CONSTRUCT / FOUR AGENTS / ONE SUPERVISOR
         </text>
       </g>
 
@@ -288,7 +288,7 @@ const art = computed(() => {
           <text x="1060" y="740" fill="#9fe6d9" fill-opacity="0.55">agents 4,182 · forecast 90s</text>
         </g>
         <text x="120" y="806" fill="#9fe6d9" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="12" letter-spacing="2">
-          CROWD FLOW / SENSE — SIMULATE — REROUTE
+          CROWD FLOW / SENSE / SIMULATE / REROUTE
         </text>
       </g>
 

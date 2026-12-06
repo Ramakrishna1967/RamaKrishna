@@ -4,7 +4,7 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 
 useHead({
-  title: 'Page not found — Rama Krishna',
+  title: 'Page not found · Rama Krishna',
   meta: [{ name: 'robots', content: 'noindex' }]
 })
 

@@ -134,7 +134,7 @@ function compile(type: number, source: string) {
 function resize() {
   const el = canvasEl.value
   if (!el || !gl || !program) return
-  // the field is a soft gradient — render it below CSS resolution
+  // the field is a soft gradient: render it below CSS resolution
   // and let the browser upscale. Same look, a fraction of the pixels.
   const scale = window.innerWidth < 760 ? 0.55 : 0.68
   const w = Math.floor(Math.max(1, window.innerWidth) * scale)

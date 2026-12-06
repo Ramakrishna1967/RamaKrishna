@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      title: 'Rama Krishna — AI Engineer',
+      title: 'Rama Krishna · AI Engineer',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
@@ -12,13 +12,13 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Rama Krishna — AI Engineer. I build systems that don\u2019t get to fail quietly: multi-agent systems, graph RAG, developer tools and production observability. Founder of SHADOW.'
+            'Rama Krishna · AI Engineer. I build systems that don\u2019t get to fail quietly: multi-agent systems, graph RAG, developer tools and production observability. Founder of SHADOW.'
         },
         { name: 'author', content: 'Rama Krishna' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'Rama Krishna' },
         { property: 'og:locale', content: 'en_US' },
-        { property: 'og:title', content: 'Rama Krishna — AI Engineer' },
+        { property: 'og:title', content: 'Rama Krishna · AI Engineer' },
         {
           property: 'og:description',
           content:

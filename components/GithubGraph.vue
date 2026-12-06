@@ -96,8 +96,8 @@ const summary = computed(() => {
 
 function labelFor(day: Day) {
   const when = dateLong.format(new Date(`${day.date}T00:00:00Z`))
-  if (!day.count) return `${when} — no contributions`
-  return `${when} — ${day.count} contribution${day.count === 1 ? '' : 's'}`
+  if (!day.count) return `${when}: no contributions`
+  return `${when}: ${day.count} contribution${day.count === 1 ? '' : 's'}`
 }
 
 function shortDate(date: string) {

@@ -94,12 +94,12 @@ void main() {
   vec2 scatter = pos + (vec2(aRand.x, aRand.y) - 0.5) * 2.0 * (60.0 + aRand.z * 260.0);
   pos = mix(scatter, pos, prog);
 
-  // faint idle shimmer — enough to feel alive, small enough to stay solid
+  // faint idle shimmer: enough to feel alive, small enough to stay solid
   float t = uTime * (0.5 + aRand.y * 0.9);
   pos.x += sin(t + aSeed * 6.2831) * (0.25 + aRand.z * 0.85) * prog;
   pos.y += cos(t * 1.13 + aSeed * 9.0) * (0.25 + aRand.x * 0.85) * prog;
 
-  // scroll/pointer turbulence — a visible warp that stays subtle at rest
+  // scroll/pointer turbulence: a visible warp that stays subtle at rest
   float wob = sin(pos.x * 0.019 + uTime * 0.85 + aSeed * 6.2831)
             * cos(pos.y * 0.023 - uTime * 0.62 + aRand.x * 6.2831);
   float wob2 = sin((pos.x + pos.y) * 0.011 - uTime * 0.48 + aRand.y * 6.2831);

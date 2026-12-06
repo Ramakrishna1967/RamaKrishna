@@ -25,7 +25,7 @@ const loaded = useState('loaded', () => false)
         </div>
       </div>
 
-      <h1 class="sr-only">Rama Krishna — AI Engineer. Multi-agent systems, graph RAG and production observability.</h1>
+      <h1 class="sr-only">Rama Krishna, AI Engineer. Multi-agent systems, graph RAG and production observability.</h1>
 
       <ParticleTitle text="RAMA KRISHNA" />
 

@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
           <div class="player-grain" aria-hidden="true" />
 
           <div class="player-top">
-            <p>RAMA KRISHNA — SHOWREEL 2026</p>
+            <p>RAMA KRISHNA / SHOWREEL 2026</p>
             <button ref="closeRef" type="button" class="player-close" aria-label="Close showreel" @click="close">
               <span>BACK TO SITE</span>
               <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">

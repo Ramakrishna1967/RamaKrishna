@@ -130,7 +130,7 @@ const busiestLabel = computed(() => {
         <p class="gh-total" :class="{ 'is-pending': pending }">
           <span class="sr-only">{{ payload?.total ?? 0 }} {{ caption }}</span>
           <CountUp v-if="payload" :value="payload.total" aria-hidden="true" />
-          <span v-else aria-hidden="true">—</span>
+          <span v-else aria-hidden="true">...</span>
         </p>
 
         <p class="gh-caption">{{ caption }}</p>

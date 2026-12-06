@@ -21,7 +21,7 @@ export const profile = {
   status: 'Open to work',
   email: 'ramakrishnaa1967@gmail.com',
   thesis:
-    'I build systems that don\u2019t get to fail quietly \u2014 coding assistants that coordinate like a team, search that actually understands a codebase, and tools that watch production so nothing breaks unseen.',
+    'I build systems that don\u2019t get to fail quietly: coding assistants that coordinate like a team, search that actually understands a codebase, and tools that watch production so nothing breaks unseen.',
   coda:
     'I care about what happens when things go wrong, because that\u2019s the only part that matters.',
   github: 'https://github.com/Ramakrishna1967',
@@ -54,9 +54,9 @@ export const about = {
   label: 'ABOUT',
   slogan: 'Independent AI engineer · Remote, India',
   headline:
-    'I build multi-agent systems, graph retrieval and production observability — the pipelines that coordinate agents, the search that reads a codebase as structure, and the tooling that makes non-deterministic software debuggable.',
+    'I build multi-agent systems, graph retrieval and production observability: the pipelines that coordinate agents, the search that reads a codebase as structure, and the tooling that makes non-deterministic software debuggable.',
   reelLabel: 'SHOWREEL',
-  reelRange: '(2024 \u2014 2026)',
+  reelRange: '(2024 to 2026)',
   reelCta: 'Play full showreel',
   focus: {
     indicator: '/02',
@@ -70,9 +70,9 @@ export const about = {
     label: 'TRACK RECORD',
     items: [
       { label: 'Microsoft Store', value: 'SHADOW shipped', year: '2026' },
-      { label: 'Open source', value: 'Oxly \u2014 agent observability', year: '2026' },
-      { label: 'Multi-agent', value: 'Swarm \u2014 parallel coding agents', year: '2026' },
-      { label: 'Real-time', value: 'CrowdFlow \u2014 F1 crowd safety', year: '2025' }
+      { label: 'Open source', value: 'Oxly: agent observability', year: '2026' },
+      { label: 'Multi-agent', value: 'Swarm: parallel coding agents', year: '2026' },
+      { label: 'Real-time', value: 'CrowdFlow: F1 crowd safety', year: '2025' }
     ]
   }
 }
@@ -82,7 +82,7 @@ export const shadow = {
   kicker: 'PLATFORM / 2026',
   title: 'SHADOW',
   headline: 'Deploy your own agents.',
-  body: 'SHADOW is a multi-agent platform for your PC. Deploy customized agents that plan, ask, act and report \u2014 local-first, your keys.',
+  body: 'SHADOW is a multi-agent platform for your PC. Deploy customized agents that plan, ask, act and report. Local-first, your keys.',
   storeCta: 'Get it on Microsoft Store',
   siteCta: 'shadowagents.online',
   chips: ['WINDOWS', 'MULTI-AGENT', 'DEPLOY CUSTOM AGENTS', 'LOCAL-FIRST'],
@@ -225,7 +225,7 @@ export const cases: CaseStudy[] = [
     type: 'Real-time simulation & AI rerouting',
     year: '2025',
     role: 'Design & engineering',
-    desc: 'Agent-based crowd simulation, bottleneck detection and AI-powered rerouting mission control for a Formula 1 circuit \u2014 sense, simulate, predict, explain.',
+    desc: 'Agent-based crowd simulation, bottleneck detection and AI-powered rerouting mission control for a Formula 1 circuit: sense, simulate, predict, explain.',
     tags: ['Python', 'Deck.gl', 'SmolLM2', 'FastAPI'],
     url: 'https://github.com/Ramakrishna1967/CrowdFlow',
     art: 'flow',
@@ -269,14 +269,14 @@ export const services = [
   {
     index: '05',
     title: 'DEV TOOLS',
-    body: 'CLIs, dashboards and developer surfaces — built with Python, TypeScript, FastAPI and React.',
+    body: 'CLIs, dashboards and developer surfaces, built with Python, TypeScript, FastAPI and React.',
     items: ['Python', 'TypeScript', 'FastAPI', 'React']
   }
 ]
 
 export const team = {
   intro:
-    'One engineer. Multi-agent systems, graph retrieval and production observability — built in the open.',
+    'One engineer. Multi-agent systems, graph retrieval and production observability, built in the open.',
   members: [
     {
       name: 'RAMA KRISHNA',
@@ -297,7 +297,7 @@ export const team = {
     {
       name: 'OPEN SOURCE',
       role: '10 systems · Public by default',
-      line: 'Oxly, Swarm, Construct, CodeViz, CrowdFlow \u2014 built in the open.',
+      line: 'Oxly, Swarm, Construct, CodeViz, CrowdFlow, built in the open.',
       link: 'https://github.com/Ramakrishna1967',
       linkLabel: 'GitHub',
       tone: 'open'
@@ -358,7 +358,7 @@ export const projects: Project[] = [
     specs: [
       'Diffs function shapes via Tree-Sitter / AST rather than text to catch silent signature breakage live',
       'Spawns and monitors parallel coding agents across isolated git worktrees concurrently',
-      'Zero external runtime dependencies \u2014 100% Python standard library',
+      'Zero external runtime dependencies, 100% Python standard library',
       'Pre-merge contract validation preventing runtime integration breakage'
     ],
     tags: ['Python', 'AST Diffing', 'Git Worktrees', 'Multi-Agent', 'CLI'],
@@ -386,11 +386,11 @@ export const projects: Project[] = [
     cat: 'agents',
     type: 'Multi-provider agent CLI',
     date: 'Dec 2025',
-    desc: 'Multi-provider agent CLI where autonomous agents level up from real usage without weight fine-tuning \u2014 capability growth through prompt and strategy evolution plus mined skill files.',
+    desc: 'Multi-provider agent CLI where autonomous agents level up from real usage without weight fine-tuning: capability growth through prompt and strategy evolution plus mined skill files.',
     specs: [
       'Multi-provider LLM support (Anthropic, OpenAI, local models) in a unified CLI',
       'Autonomous capability evolution through runtime reflection and mined skill synthesis',
-      'No GPU weight fine-tuning required \u2014 pure dynamic context adaptation',
+      'No GPU weight fine-tuning required: pure dynamic context adaptation',
       'Persistent agent memory and battle-tested execution strategies'
     ],
     tags: ['TypeScript', 'CLI', 'Multi-Provider', 'Agent Evolution', 'Skills Mining'],
@@ -504,11 +504,11 @@ export const filters = [
 export const experience = {
   role: 'AI Engineer',
   company: 'Fosssync',
-  meta: 'Remote · Sep 2025 — Present',
+  meta: 'Remote · Sep 2025 to Present',
   points: [
     {
       head: 'End-to-end agent workflows',
-      body: 'Architected autonomous pipelines for 5+ paying clients using n8n, Gemini and OpenAI APIs \u2014 automating lead generation, outreach and data processing across e-commerce and SaaS businesses.'
+      body: 'Architected autonomous pipelines for 5+ paying clients using n8n, Gemini and OpenAI APIs, automating lead generation, outreach and data processing across e-commerce and SaaS businesses.'
     },
     {
       head: 'Production-grade orchestration',
@@ -523,7 +523,7 @@ export const experience = {
 }
 
 export const timeline = [
-  { year: '2026', title: 'Founder · SHADOW', body: 'Desktop agents for Windows that plan, ask, act and report \u2014 shipped on the Microsoft Store.' },
+  { year: '2026', title: 'Founder · SHADOW', body: 'Desktop agents for Windows that plan, ask, act and report. Shipped on the Microsoft Store.' },
   { year: '2025', title: 'AI Engineer · Fosssync', body: 'Autonomous client pipelines, production orchestration and full-lifecycle delivery.' },
   { year: '2024', title: 'B.S. Computer Science', body: 'KLR College of Engineering & Technology. Distributed systems, databases, graph theory.' }
 ]

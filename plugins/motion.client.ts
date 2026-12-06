@@ -143,7 +143,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           if (name) tl.to(name, { opacity: 0.15, ease: 'none' }, 0)
         }
 
-        // pointer depth on the thumbnail strip — transform only, no filters
+        // pointer depth on the thumbnail strip: transform only, no filters
         if (pin && thumbs) {
           gsap.set(thumbs, { xPercent: -50, yPercent: -50 })
           const moveX = gsap.quickTo(thumbs, 'x', { duration: 0.9, ease: 'power3.out' })
