@@ -19,7 +19,7 @@ export const profile = {
   role: 'AI Engineer',
   location: 'Remote · India',
   status: 'Open to work',
-  email: 'ramakrishnaa1967@gmail.com',
+  email: 'krish@shadowagents.online',
   thesis:
     'I build systems that don\u2019t get to fail quietly: coding assistants that coordinate like a team, search that actually understands a codebase, and tools that watch production so nothing breaks unseen.',
   coda:
@@ -282,7 +282,7 @@ export const team = {
       name: 'RAMA KRISHNA',
       role: 'Founder · AI Engineer',
       line: 'Multi-agent systems, graph retrieval and production observability.',
-      link: 'mailto:ramakrishnaa1967@gmail.com',
+      link: 'mailto:krish@shadowagents.online',
       linkLabel: 'Email',
       tone: 'rama'
     },
