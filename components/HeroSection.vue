@@ -14,7 +14,6 @@ const loaded = useState('loaded', () => false)
         </div>
 
         <div class="hero-head__name">
-          <p>RAMA<br />KRISHNA</p>
           <span class="hero-head__role">AI ENGINEER</span>
         </div>
 

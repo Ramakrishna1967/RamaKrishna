@@ -237,22 +237,6 @@ export default defineNuxtPlugin((nuxtApp) => {
         }
       )
 
-      // ---- footer wordmark ---------------------------------------------
-      gsap.fromTo(
-        '.footer-wordmark',
-        { xPercent: 1.2 },
-        {
-          xPercent: -1.2,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.footer',
-            start: 'top bottom',
-            end: 'bottom bottom',
-            scrub: true
-          }
-        }
-      )
-
       // ---- case art depth ----------------------------------------------
       document.querySelectorAll<HTMLElement>('.case-art').forEach((art) => {
         const article = art.closest('.case')

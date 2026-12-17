@@ -4,7 +4,7 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 
 useHead({
-  title: 'Page not found · Rama Krishna',
+  title: 'Page not found',
   meta: [{ name: 'robots', content: 'noindex' }]
 })
 
@@ -35,8 +35,8 @@ function goHome() {
     </main>
 
     <footer class="error-foot">
-      <span>RAMA KRISHNA</span>
       <span>AI ENGINEER</span>
+      <span>SHADOW</span>
     </footer>
   </div>
 </template>

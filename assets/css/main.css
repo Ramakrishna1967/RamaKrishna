@@ -480,7 +480,7 @@ ol {
 
 .hero-head__role {
   display: block;
-  margin-top: 2rem;
+  margin-top: 0;
   color: var(--muted);
   font-size: var(--fs-meta);
   font-weight: 500;
@@ -1658,13 +1658,9 @@ ol {
 
 .team-top {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr auto;
   gap: 2rem;
   color: var(--ink);
-}
-
-.team-top__label {
-  justify-self: start;
 }
 
 .team-top__title {
@@ -1931,18 +1927,6 @@ ol {
 .footer-status .dot {
   margin-top: 0.55rem;
   flex-shrink: 0;
-}
-
-.footer-wordmark {
-  margin-top: clamp(8rem, 16vh, 15rem);
-  font-size: clamp(4.2rem, 14.8vw, 19rem);
-  font-weight: 600;
-  line-height: 0.74;
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink);
-  transform-origin: left center;
 }
 
 .footer-credits {
@@ -2732,12 +2716,8 @@ html:not(.js-ready) .gh-cell {
     height: 4.6rem;
   }
 
-  .hero-head__name p {
-    font-size: 1.45rem;
-  }
-
   .hero-head__role {
-    margin-top: 1.2rem;
+    margin-top: 0;
   }
 
   .hero-head__infos {
@@ -2934,10 +2914,6 @@ html:not(.js-ready) .gh-cell {
     grid-template-columns: 1fr auto;
   }
 
-  .team-top__label {
-    display: none;
-  }
-
   .team-intro {
     max-width: 100%;
     margin-top: 6rem;
@@ -3040,11 +3016,6 @@ html:not(.js-ready) .gh-cell {
     justify-self: start;
   }
 
-  .footer-wordmark {
-    margin-top: 7rem;
-    font-size: 13vw;
-  }
-
   .footer-credits {
     flex-wrap: wrap;
     gap: 1rem 2rem;
@@ -3134,10 +3105,6 @@ html:not(.js-ready) .gh-cell {
 
   .service-row {
     font-size: 11vw;
-  }
-
-  .footer-wordmark {
-    font-size: 14.2vw;
   }
 
   .footer-credits span:nth-child(1) {

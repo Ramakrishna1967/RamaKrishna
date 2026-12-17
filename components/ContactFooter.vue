@@ -64,8 +64,6 @@ function go(href: string) {
           </div>
         </div>
 
-        <div class="footer-wordmark" aria-hidden="true">{{ footer.brand }}</div>
-
         <div class="footer-credits">
           <span>{{ footer.credits }}</span>
           <span>{{ footer.copyright }}</span>

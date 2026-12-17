@@ -120,7 +120,7 @@ export const showreel = {
     { at: 8, label: 'Oxly', meta: 'OXLY / 2026' },
     { at: 12, label: 'CrowdFlow', meta: 'CROWD FLOW / 2025' },
     { at: 16, label: 'SHADOW', meta: 'SHADOW / 2026' },
-    { at: 20, label: 'Rama Krishna', meta: 'RAMA KRISHNA / 2026' }
+    { at: 20, label: 'Contact', meta: 'CONTACT / 2026' }
   ]
 }
 
@@ -279,7 +279,7 @@ export const team = {
     'One engineer. Multi-agent systems, graph retrieval and production observability, built in the open.',
   members: [
     {
-      name: 'RAMA KRISHNA',
+      name: 'FOUNDER',
       role: 'Founder · AI Engineer',
       line: 'Multi-agent systems, graph retrieval and production observability.',
       link: 'mailto:krish@shadowagents.online',
@@ -308,7 +308,7 @@ export const team = {
 export const footer = {
   indicator: '/08',
   label: 'CONTACT',
-  brand: 'RAMA KRISHNA',
+  brand: 'AI ENGINEER',
   heading: ['Got a project in mind?', 'Let\u2019s build it together.'],
   emailLabel: 'E:',
   nav: [
@@ -328,7 +328,7 @@ export const footer = {
     { label: 'Microsoft Store', href: 'https://apps.microsoft.com/detail/9P52N15720DG?hl=en-us&gl=US&ocid=pdpshare' }
   ],
   credits: 'AI Engineer · Remote, India',
-  copyright: '\u00a9 Rama Krishna 2026'
+  copyright: '\u00a9 SHADOW 2026'
 }
 
 export const projects: Project[] = [
