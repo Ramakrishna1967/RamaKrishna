@@ -12,7 +12,7 @@
   if (awMain) awMain.classList.add("aw");
 
   /* ---------- fill static placeholders from data ---------- */
-  document.title = S.name + " — " + S.role;
+  document.title = S.name;
   $$("[data-site-name]").forEach(function (el) { el.textContent = S.name; });
   $$("[data-city]").forEach(function (el) { el.textContent = S.city; });
   $$("[data-role-line]").forEach(function (el) { el.textContent = S.role; });
