@@ -766,6 +766,33 @@
     microCubes.push(mm);
   }
 
+  /* ---------- Mobile-Only Extra Tiny Ambient 3D Ice Micro-Blocks (NEVER shown on desktop!) ---------- */
+  var mobileMicroDefs = [
+    { nx: -0.82, ny:  0.68, nz:  0.4, sx: 0.10, sy: 0.11, sz: 0.09, ph: 0.3, seed: 400 },
+    { nx:  0.86, ny:  0.42, nz:  0.2, sx: 0.09, sy: 0.10, sz: 0.08, ph: 1.5, seed: 429 },
+    { nx: -0.90, ny:  0.22, nz: -0.3, sx: 0.08, sy: 0.09, sz: 0.08, ph: 2.8, seed: 458 },
+    { nx:  0.90, ny: -0.14, nz:  0.4, sx: 0.08, sy: 0.10, sz: 0.08, ph: 4.1, seed: 487 },
+    { nx: -0.88, ny: -0.44, nz:  0.3, sx: 0.09, sy: 0.10, sz: 0.08, ph: 5.2, seed: 516 },
+    { nx: -0.58, ny: -0.74, nz: -0.4, sx: 0.08, sy: 0.09, sz: 0.07, ph: 1.1, seed: 458 },
+    { nx:  0.74, ny: -0.66, nz:  0.2, sx: 0.09, sy: 0.10, sz: 0.08, ph: 3.4, seed: 574 },
+    { nx:  0.26, ny:  0.74, nz: -0.5, sx: 0.08, sy: 0.09, sz: 0.08, ph: 2.2, seed: 429 }
+  ];
+  var mobileMicroCubes = [];
+  for (var mmci = 0; mmci < mobileMicroDefs.length; mmci++) {
+    var mmd = mobileMicroDefs[mmci];
+    var mmg = buildIceCrystalGeometry(2, createShardCleavagePlanes(mmd.seed), [mmd.sx, mmd.sy, mmd.sz], mmci * 1.7 + 0.5, false);
+    var mmm = new THREE.Mesh(mmg, shardMat);
+    mmm.visible = false;
+    mmm.userData = {
+      nx: mmd.nx, ny: mmd.ny, nz: mmd.nz, ph: mmd.ph,
+      rx: mmd.ph, ry: mmd.ph * 1.3, rz: mmd.ph * 0.6,
+      spinY: (mmci % 2 ? 1 : -1) * (0.32 + (mmci % 3) * 0.14),
+      spinX: (mmci % 2 ? -1 : 1) * (0.20 + (mmci % 4) * 0.09)
+    };
+    mainScene.add(mmm);
+    mobileMicroCubes.push(mmm);
+  }
+
   /* ---------- Subtle Floating Frost Motes ---------- */
   var moteCount = 48, motePos = new Float32Array(moteCount * 3), motePhase = new Float32Array(moteCount), mRng = mulberry32(8123);
   for (var mi = 0; mi < moteCount; mi++) {
@@ -1244,6 +1271,25 @@
       mu.ry += dt * (mu.spinY + mu.boost);
       mu.rx += dt * (mu.spinX + mu.boost * 0.6);
       mc.rotation.set(mu.rx, mu.ry, mu.rz);
+    }
+
+    /* Mobile-only scattered tiny 3D ice blocks AFTER Hero section only (desktop untouched!) */
+    var mobAfterHero = clamp((0.88 - pose.heroMode) / 0.55, 0, 1);
+    var mobMicroScale = microScale * mobAfterHero;
+    var mobMicroVis = isMobile && mobMicroScale > 0.04;
+    for (var mmi = 0; mmi < mobileMicroCubes.length; mmi++) {
+      var mmc = mobileMicroCubes[mmi], mmu = mmc.userData;
+      mmc.visible = mobMicroVis;
+      if (!mobMicroVis) continue;
+      mmc.position.set(
+        mmu.nx * halfW + Math.sin(t * 0.45 + mmu.ph) * 0.09,
+        mmu.ny * halfH + Math.cos(t * 0.52 + mmu.ph * 1.1) * 0.12,
+        mmu.nz
+      );
+      mmc.scale.setScalar(mobMicroScale * 0.60 * (0.9 + Math.sin(t * 0.8 + mmu.ph) * 0.1));
+      mmu.ry += dt * (mmu.spinY + Math.abs(velTilt) * 1.2);
+      mmu.rx += dt * (mmu.spinX + Math.abs(velTilt) * 0.8);
+      mmc.rotation.set(mmu.rx, mmu.ry, mmu.rz);
     }
 
     iceMaterial.uniforms.uTime.value = t; iceMaterial.uniforms.uDark.value = smoothDark;
