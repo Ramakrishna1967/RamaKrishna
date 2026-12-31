@@ -16,11 +16,11 @@
      & soft ambient contact shadow cast beneath the ice block.
    - Delicate 3D tilted orbiting text ribbon split into refracted back & crisp front arcs.
    - Scroll-velocity inertia tilt + discipline-row hover magnetic tilt.
-   Uses vendored local Three.js 0.169 — zero CDN dependency. */
-import * as THREE from "../assets/vendor/three.module.js";
-
+   Uses vendored local Three.js 0.160.1 (works offline on BOTH http:// AND double-click file://!). */
 (function () {
   "use strict";
+  var THREE = window.THREE;
+  if (!THREE) { console.error("[ice-block] THREE global missing"); return; }
 
   var canvas = document.getElementById("heroCanvas");
   if (!canvas || !canvas.getContext) return;
