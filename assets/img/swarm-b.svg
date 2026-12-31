@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#f5f3ee"/>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#141414" fill-opacity=".55" letter-spacing="1.5">SWARM — PRE-MERGE CONTRACT CHECK</text>
+  <g stroke="#141414" stroke-opacity=".22" fill="none" stroke-width="1">
+    <rect x="96" y="260" width="440" height="460"/>
+    <rect x="580" y="260" width="440" height="460"/>
+    <rect x="1064" y="260" width="440" height="460"/>
+  </g>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#141414" fill-opacity=".52">
+    <text x="128" y="310">WORKTREE 01</text><text x="612" y="310">CONTRACT DIFF</text><text x="1096" y="310">MERGE GATE</text>
+  </g>
+  <g font-family="Helvetica Neue,Arial,sans-serif" font-size="44" font-weight="600" fill="#141414" letter-spacing="-1.5">
+    <text x="128" y="390">Isolate</text><text x="612" y="390">Inspect AST</text><text x="1096" y="390">Merge safely</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#141414" fill-opacity=".62">
+    <text x="128" y="470">git worktree add</text><text x="612" y="470">fn parse(ast) -&gt; Node</text><text x="1096" y="470">0 conflicts</text>
+    <text x="128" y="506">no shared state</text><text x="612" y="506">signatures checked</text><text x="1096" y="506">ready to land</text>
+  </g>
+  <text x="96" y="886" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#141414" fill-opacity=".46">DEPENDENCY-FREE PYTHON CLI</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#ece9e2"/>
+  <g stroke="#1a1a1a" stroke-opacity=".08" stroke-width="1">
+    <path d="M96 0V1023M440 0V1023M784 0V1023M1128 0V1023M1504 0V1023"/>
+    <path d="M0 112H1600M0 911H1600"/>
+  </g>
+  <!-- clean minimal architectural circuit map -->
+  <g transform="translate(810,190)" fill="none">
+    <path d="M90 480 C160 150 380 80 570 250 C660 330 580 500 370 490 Z" stroke="#1a1a1a" stroke-width="2" stroke-opacity=".75"/>
+    <path d="M128 452 C190 198 370 130 530 270 C600 332 536 456 368 452 Z" stroke="#1a1a1a" stroke-width="1" stroke-opacity=".22"/>
+    <path id="cfRoute" d="M170 420 C220 265 360 190 486 290" stroke="#d94e2a" stroke-width="3.5"/>
+    <circle r="5" fill="#d94e2a"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#cfRoute"/></animateMotion></circle>
+    <circle cx="170" cy="420" r="6" fill="#d94e2a"/>
+    <circle cx="486" cy="290" r="6" fill="#d94e2a"/>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#1a1a1a" fill-opacity=".62">
+      <text x="150" y="520">sector 02 · bottleneck</text>
+      <text x="330" y="176" fill="#d94e2a">reroute path</text>
+    </g>
+  </g>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#1a1a1a" fill-opacity=".55" letter-spacing="1.5">06 — SIMULATION &amp; AI REROUTING</text>
+  <text x="96" y="640" font-family="Helvetica Neue,Arial,sans-serif" font-size="140" font-weight="600" fill="#1a1a1a" letter-spacing="-6">CrowdFlow</text>
+  <text x="100" y="706" font-family="Helvetica Neue,Arial,sans-serif" font-size="28" fill="#1a1a1a" fill-opacity=".65">Real-time F1 crowd safety mission control.</text>
+  <text x="96" y="880" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#1a1a1a" fill-opacity=".46" letter-spacing="1.2">PYTHON · DECK.GL · SMOLLM2 · 2025</text>
+</svg>

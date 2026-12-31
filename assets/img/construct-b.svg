@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#f0ede6"/>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#191918" fill-opacity=".55" letter-spacing="1.5">CONSTRUCT — CYCLIC ROUTING</text>
+  <g stroke="#191918" fill="none" stroke-width="1.5">
+    <rect x="200" y="430" width="240" height="110"/><rect x="680" y="250" width="240" height="110"/>
+    <rect x="1160" y="430" width="240" height="110"/><rect x="680" y="610" width="240" height="110"/>
+    <path d="M440 485 H680 V360"/><path d="M920 305 H1280 V430"/><path d="M1280 540 V665 H920"/><path d="M680 665 H320 V540"/>
+  </g>
+  <g font-family="Helvetica Neue,Arial,sans-serif" font-size="26" font-weight="500" fill="#191918" text-anchor="middle">
+    <text x="320" y="494">Supervisor</text><text x="800" y="314">Plan</text>
+    <text x="1280" y="494">Sandbox</text><text x="800" y="674">Stream</text>
+  </g>
+  <text x="96" y="886" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#191918" fill-opacity=".46">REDIS · CHROMA · TREE-SITTER · FASTAPI</text>
+</svg>

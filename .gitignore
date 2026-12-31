@@ -1,0 +1,6 @@
+# Temp browser profiles / OS junk
+docs/research/**/cdp*-profile/
+screenshots/
+*.tmp
+.DS_Store
+Thumbs.db

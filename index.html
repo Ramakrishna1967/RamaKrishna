@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rama Krishna — AI Engineer</title>
+<meta name="description" content="Rama Krishna · AI Engineer. Multi-agent systems, graph RAG, developer tools and production observability. Founder of SHADOW.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rama Krishna — AI Engineer">
+<meta property="og:description" content="Multi-agent systems, graph RAG, developer tools and production observability. Founder of SHADOW.">
+<meta property="og:image" content="assets/img/shadow.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== Minimal Preloader ===== -->
+<div class="ds-preloader" id="preloader" role="dialog" aria-label="Enter">
+  <div class="ds-pre-count-wrap" aria-hidden="true"><span class="ds-pre-count" id="preCount">000</span><span class="ds-pre-tag">SYS.INIT / 2026</span></div>
+  <button type="button" class="ds-pre-enter" id="preEnter" aria-label="Enter">[<span>Enter</span>]</button>
+</div>
+
+<!-- ===== Fixed Cryo-Lab drafting layers ===== -->
+<div class="a7-sky" aria-hidden="true"></div>
+<div class="cryo-grid" aria-hidden="true"></div>
+<div class="a7-grain" aria-hidden="true"></div>
+<aside class="scroll-rail" id="scrollRail" aria-hidden="true">
+  <span class="sr-pct" id="railPct">000</span>
+  <div class="sr-track"><i id="railFill"></i></div>
+  <span class="sr-tick">00</span>
+  <span class="sr-tick">50</span>
+  <span class="sr-tick">100</span>
+</aside>
+
+<!-- Persistent hyperrealistic 3D ice block layer -->
+<canvas class="a7-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+
+<div class="a12-pcap" id="pcap" aria-hidden="true"><span class="t"></span><span class="k"></span></div>
+<!-- Clean pixel ice-shard cursor — ZERO round bubble circle -->
+<div class="a7-cursor" id="cursor" aria-hidden="true">
+  <svg class="cursor-shard" id="cursorShard" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="5" y="1" width="4" height="2" fill="#e6f2fa"/><rect x="3" y="3" width="8" height="2" fill="#c7dff0"/>
+    <rect x="2" y="5" width="11" height="2" fill="#9bc7e6"/><rect x="2" y="7" width="12" height="3" fill="#6ea9d4"/>
+    <rect x="4" y="10" width="9" height="2" fill="#a8d1ee"/><rect x="5" y="12" width="6" height="2" fill="#e6f2fa"/>
+    <rect x="6" y="3" width="2" height="3" fill="#ffffff"/><rect x="9" y="7" width="2" height="2" fill="#d94326"/>
+    <rect x="4" y="9" width="2" height="2" fill="#89c4eb"/><rect x="8" y="4" width="2" height="2" fill="#f2f7fa"/>
+  </svg>
+  <span class="a7-cursor-label" id="cursorLabel"></span>
+</div>
+
+<!-- ===== Minimal Top Strip ===== -->
+<header class="site-header" id="siteHeader">
+  <div class="hdr-left">
+    <a class="h-name label" href="#top" data-site-name>Rama Krishna</a>
+  </div>
+  <div class="hdr-right">
+    <span class="h-time mono-xs"><span>IST</span> <span class="h-clock" id="localTime">--:--</span></span>
+    <button type="button" class="aw-snd mono-xs" id="soundToggle" aria-pressed="false" aria-label="Toggle sound">
+      <svg class="aw-sndw" id="soundIcon" width="22" height="12" viewBox="0 0 26 14" fill="none" aria-hidden="true">
+        <path d="M1 7h3l2-4 3 8 3-10 3 9 2-3h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="soundText">SND</span>
+    </button>
+  </div>
+  <div class="hdr-progress" aria-hidden="true"><i id="hdrProgressBar"></i></div>
+</header>
+
+<main class="aw" id="main">
+
+  <!-- ===== Hero ===== -->
+  <section class="a12-hero" data-hero aria-label="Introduction">
+    <span id="top" class="aw-anchor"></span>
+    <h1 class="a12-name" id="heroName" aria-label="Systems that act. Agents that endure. Rama Krishna, AI Engineer.">
+      <span class="a13b-track" id="heroTrack" aria-hidden="true"></span>
+    </h1>
+    <div class="a12-meta aw-grid">
+      <span data-rv><span class="label" data-role-line>AI Engineer</span><br><span class="mono-xs aw-dim" data-city>Remote, India</span></span>
+      <span class="mono-xs aw-dim" data-rv style="--d:.1">MULTI-AGENT · GRAPH RAG · OBSERVABILITY · DEV TOOLS</span>
+    </div>
+    <div class="a12-hint">
+      <span class="k mono-xs">
+        <i class="a12-mouse" aria-hidden="true"><i></i></i>
+        <span>SCROLL TO EXPLORE<br><span class="aw-dim">DRAG CRYSTAL · ⌘K INDEX</span></span>
+      </span>
+    </div>
+    <a class="a12-x mono-xs" id="heroX" href="https://x.com/1967krish" target="_blank" rel="noopener">X ↗</a>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section class="a12-about" id="about">
+    <div class="a12-head aw-grid">
+      <span class="mono-xs" data-rv>ABOUT</span>
+      <span class="aw-dim mono-xs" data-rv style="--d:.05" data-availability>Open to work</span>
+      <span class="mono-xs aw-r" data-rv style="--d:.1" data-site-name>Rama Krishna</span>
+    </div>
+    <h2 class="a12-say" id="aboutStatement"></h2>
+    <div class="a12-bio aw-grid">
+      <div class="en">
+        <p class="lead" id="aboutLead"></p>
+        <p id="aboutBody"></p>
+      </div>
+      <dl class="about-spec mono-xs" aria-label="Profile specifications">
+        <div><dt>BASE</dt><dd>Remote, India (IST)</dd></div>
+        <div><dt>FOCUS</dt><dd>Multi-agent · Graph RAG · Observability</dd></div>
+        <div><dt>FLAGSHIP</dt><dd><a class="ul" href="https://shadowagents.online/" target="_blank" rel="noopener">SHADOW (Microsoft Store) ↗</a></dd></div>
+        <div><dt>OPEN SOURCE</dt><dd>Oxly · Swarm · Construct · CodeViz · CrowdFlow</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== Capabilities / Disciplines ===== -->
+  <section class="a12-disc" id="disciplines">
+    <div class="a12-head aw-grid">
+      <span class="mono-xs" data-rv>CAPABILITIES</span>
+      <span class="aw-dim mono-xs" data-rv style="--d:.05">Core stack</span>
+      <span class="mono-xs aw-r" data-rv style="--d:.1" data-count-disc></span>
+    </div>
+    <ul class="a12-dl" id="discList"></ul>
+  </section>
+
+  <!-- ===== Works: architectural horizontal showcase ===== -->
+  <section class="a12-works" id="work">
+    <div class="a12-wpin">
+      <div class="a12-whead aw-grid a12-head">
+        <span class="mono-xs">SELECTED WORK</span>
+        <span class="aw-dim mono-xs" id="workCounter"></span>
+        <span class="mono-xs aw-r">2024 — 2026</span>
+      </div>
+      <div class="a12-track" id="workTrack"></div>
+      <nav class="work-jump mono-xs" id="workJump" aria-label="Project quick jump"></nav>
+    </div>
+  </section>
+
+  <!-- ===== SHADOW platform feature ===== -->
+  <section class="a7-dream" id="dream-mode">
+    <div class="a7-dpin">
+      <div class="a7-dtop aw-grid">
+        <span class="mono-xs">SHADOW</span>
+        <span class="aw-dim mono-xs">LOCAL-FIRST / WINDOWS</span>
+        <span class="mono-xs aw-r">2026</span>
+      </div>
+      <p class="a7-dl a7-dl1">Deploy your own agents</p>
+      <p class="a7-dl a7-dl2">that <em>plan</em>, act &amp; report.</p>
+      <a class="a7-pill a7-dgo" id="enterDreamBtn" href="https://shadowagents.online/" target="_blank" rel="noopener" data-cursor="OPEN SHADOW">
+        <i class="sig-dot"></i><span>Open SHADOW ↗</span>
+      </a>
+      <div class="a7-dfoot aw-grid">
+        <span class="mono-xs">Local-first multi-agent platform for your PC — your keys</span>
+        <a class="mono-xs aw-r aw-dim ul" href="https://apps.microsoft.com/detail/9P52N15720DG?hl=en-us&amp;gl=US&amp;ocid=pdpshare" target="_blank" rel="noopener">Get it on Microsoft Store ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Track record + GitHub contribution matrix ===== -->
+  <section class="a12-rec" id="awards">
+    <div class="a12-head aw-grid">
+      <span class="mono-xs" data-rv>TRACK RECORD</span>
+      <span class="aw-dim mono-xs" data-rv style="--d:.05">Shipped &amp; open source</span>
+      <span class="mono-xs aw-r" data-rv style="--d:.1">GITHUB · LIVE</span>
+    </div>
+    <div class="rec-hero aw-grid">
+      <div class="rec-stat">
+        <p class="a12-rnum" id="awardNum" data-rv aria-label="Contributions">2,340</p>
+        <p class="mono-xs rec-cap">CONTRIBUTIONS · 265 ACTIVE DAYS · 122D LONGEST STREAK · 1,213 PEAK DAY</p>
+      </div>
+      <div class="gh-wrap" aria-label="GitHub activity heatmap">
+        <div class="gh-head mono-xs">
+          <span>PUBLIC COMMIT ACTIVITY · 364 DAYS</span>
+          <div class="gh-modes" role="group" aria-label="Heatmap view">
+            <button type="button" class="active" data-gh-mode="all">ALL</button>
+            <button type="button" data-gh-mode="streak">122D STREAK</button>
+            <button type="button" data-gh-mode="peak">PEAKS</button>
+            <button type="button" data-gh-mode="wave">WAVE</button>
+          </div>
+        </div>
+        <div class="gh-grid-wrap">
+          <div class="gh-grid" id="ghGrid"></div>
+          <div class="gh-tip mono-xs" id="ghTip" hidden></div>
+        </div>
+        <div class="gh-foot mono-xs">
+          <span id="ghSummary">HOVER ANY DAY TO INSPECT · PEAK: 1,213 ON AUG 29</span>
+          <span class="gh-legend">LESS <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> MORE</span>
+        </div>
+      </div>
+    </div>
+    <div class="a12-rin aw-grid">
+      <ul class="a12-rtab" id="awardList"></ul>
+    </div>
+  </section>
+
+  <!-- ===== Contact ===== -->
+  <section class="a12-ct" id="contact">
+    <div class="a12-head aw-grid">
+      <span class="mono-xs" data-rv>CONTACT</span>
+      <span class="aw-dim mono-xs" data-rv style="--d:.05">Elsewhere</span>
+      <span class="mono-xs aw-r" data-rv style="--d:.1" data-site-name>Rama Krishna</span>
+    </div>
+    <h2 class="a12-hello" id="helloTitle" aria-label="Say hello."><span class="a12-hl" aria-hidden="true"><span>Say</span><span>hello.</span></span></h2>
+    <div class="a7-ctl aw-grid">
+      <div class="c1" data-rv>
+        <span class="mono-xs aw-dim">Got a project in mind?</span>
+        <a class="a7-big" id="emailBig" href="mailto:krish@shadowagents.online"><span class="ul">Send an email ↗</span></a>
+        <span class="mono-xs aw-dim" style="margin-top:6px">krish@shadowagents.online</span>
+      </div>
+      <div class="c2" data-rv style="--d:.08">
+        <span class="mono-xs aw-dim">Elsewhere</span>
+        <span id="socialList"></span>
+      </div>
+      <div class="c3" data-rv style="--d:.16">
+        <span class="mono-xs aw-dim">Multi-agent platform</span>
+        <a class="a12-wopen" id="contactDreamBtn" href="https://shadowagents.online/" target="_blank" rel="noopener"><span class="ul">Open SHADOW</span><span class="a12-warr">↗</span></a>
+      </div>
+    </div>
+    <div class="a7-foot aw-grid">
+      <span class="mono-xs aw-dim">© <span id="yearNow">2026</span> SHADOW — <span data-site-name>Rama Krishna</span>.</span>
+      <a class="mono-xs" href="#top">BACK TO TOP ↑</a>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Case overlay ===== -->
+<div class="aw-case" id="caseOverlay" hidden role="dialog" aria-modal="true" aria-label="Project details">
+  <div class="a7c-top aw-grid a12-head">
+    <span><button type="button" id="caseBack"><span class="ul">Back</span><span class="a7c-barr">←</span></button></span>
+    <span class="mono-xs aw-dim" id="caseKicker">Selected work</span>
+    <span class="mono-xs aw-r"><a class="a7c-live" id="caseLiveTop" href="#" target="_blank" rel="noopener"><span class="ul">Live site</span> <span class="arr">↗</span></a></span>
+  </div>
+  <div class="a7c-hero">
+    <figure class="a7c-hfig"><img id="caseHeroImg" alt=""></figure>
+    <h2 class="a7c-title"><span class="a7c-rise"><span id="caseTitle">Project</span></span></h2>
+  </div>
+  <div class="a7c-intro aw-grid">
+    <span class="mono-xs a7c-k" id="caseType">Type</span>
+    <p class="a7c-sum" id="caseSummary"></p>
+    <dl class="a7c-dl" id="caseDl"></dl>
+  </div>
+  <div class="a7c-gal aw-grid" id="caseGallery"></div>
+  <div class="a7c-nx">
+    <div class="a7c-nx-top aw-grid">
+      <span class="mono-xs">Next project</span>
+      <span class="mono-xs">Next ↑</span>
+    </div>
+    <button type="button" class="a7c-nx-t" id="caseNextBtn"><span id="caseNextTitle">Next</span></button>
+    <div class="a7c-nx-crop"><figure class="a7c-nx-img" id="caseNextImgWrap"><img id="caseNextImg" alt=""></figure></div>
+  </div>
+</div>
+<div class="a10-fly" id="flyImg" hidden aria-hidden="true"><img alt=""><i class="a10-fly-line"></i></div>
+
+<!-- ===== Minimal Command Palette (⌘K) ===== -->
+<button type="button" class="cmd-trigger mono-xs" id="cmdTrigger" aria-label="Open quick index">
+  <i class="sig-dot"></i><span>⌘K</span><span class="cmd-lbl">INDEX</span>
+</button>
+<div class="cmd-ov" id="cmdOverlay" hidden role="dialog" aria-modal="true" aria-label="Quick index">
+  <div class="cmd-box">
+    <div class="cmd-head mono-xs">
+      <span>INDEX / JUMP</span>
+      <button type="button" id="cmdClose" aria-label="Close">ESC</button>
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/block.js"></script>
+</body>
+</html>

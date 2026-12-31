@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#161616"/>
+  <g stroke="#f0ede6" stroke-opacity=".1" stroke-width="1">
+    <path d="M96 112H1504M96 290H1504M96 420H1504M96 550H1504M96 680H1504M96 810H1504"/>
+  </g>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#f0ede6" fill-opacity=".5" letter-spacing="1.5">OXLY — TIME MACHINE REPLAY</text>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="22" fill="#f0ede6">
+    <text x="96" y="256" font-size="15" fill-opacity=".45">SPAN</text><text x="300" y="256" font-size="15" fill-opacity=".45">NODE</text><text x="980" y="256" font-size="15" fill-opacity=".45">DURATION</text><text x="1504" y="256" text-anchor="end" font-size="15" fill-opacity=".45">STATUS</text>
+    <text x="96" y="366" fill-opacity=".5">01</text><text x="300" y="366">supervisor.plan</text><text x="980" y="366" fill-opacity=".65">142 ms</text><text x="1504" y="366" text-anchor="end" fill-opacity=".65">ok</text>
+    <text x="96" y="496" fill-opacity=".5">02</text><text x="300" y="496">retriever.query</text><text x="980" y="496" fill-opacity=".65">318 ms</text><text x="1504" y="496" text-anchor="end" fill-opacity=".65">ok</text>
+    <text x="96" y="626" fill="#e06753">03</text><text x="300" y="626" fill="#e06753">tool.exec</text><text x="980" y="626" fill="#e06753">204 ms</text><text x="1504" y="626" text-anchor="end" fill="#e06753">replayed</text>
+    <text x="96" y="756" fill-opacity=".5">04</text><text x="300" y="756">output.guard</text><text x="980" y="756" fill-opacity=".65">89 ms</text><text x="1504" y="756" text-anchor="end" fill-opacity=".65">verified</text>
+  </g>
+  <text x="96" y="886" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#f0ede6" fill-opacity=".42">STEP-BY-STEP REPRODUCIBLE AGENT RUNS</text>
+</svg>
