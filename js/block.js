@@ -1109,9 +1109,11 @@
     var velTilt = reduced ? 0 : clamp(scrollVel * 0.00018, -0.24, 0.24);
 
     var isMobile = viewW < 760;
-    var targetNX = isMobile ? mix(pose.nx * 0.78, 0.0, pose.heroMode) : pose.nx;
-    var targetNY = isMobile ? mix((pose.dark > 0.5 && pose.nx > 0.72) ? 0.63 : 0.75, 0.04, pose.heroMode) : pose.ny;
-    var targetS  = isMobile ? pose.s * mix((pose.dark > 0.5 && pose.nx > 0.72) ? 0.24 : 0.30, 0.96, pose.heroMode) : pose.s;
+    var isMobAwards = isMobile && pose.dark > 0.5 && pose.nx > 0.72;
+    var isMobDream  = isMobile && pose.dark > 0.5 && pose.nx <= 0.72;
+    var targetNX = isMobile ? mix(isMobDream ? 0.0 : pose.nx * 0.78, 0.0, pose.heroMode) : pose.nx;
+    var targetNY = isMobile ? mix(isMobDream ? 0.06 : (isMobAwards ? 0.55 : 0.76), 0.04, pose.heroMode) : pose.ny;
+    var targetS  = isMobile ? pose.s * mix(isMobDream ? 0.72 : (isMobAwards ? 0.44 : 0.52), 0.96, pose.heroMode) : pose.s;
     smoothX += ((targetNX * halfW) - smoothX) * k;
     smoothY += ((targetNY * halfH) - smoothY) * k;
     smoothS += (targetS - smoothS) * k;
