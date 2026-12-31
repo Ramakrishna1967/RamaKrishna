@@ -374,6 +374,14 @@
     }
     ghGrid.innerHTML = html.join("");
     ghCells = $$("i", ghGrid);
+    /* On mobile horizontal-scroll calendar, jump right to the latest commits */
+    function ghScrollLatestMobile() {
+      if (window.innerWidth < 760 && ghGrid.parentElement) {
+        ghGrid.parentElement.scrollLeft = ghGrid.parentElement.scrollWidth;
+      }
+    }
+    requestAnimationFrame(ghScrollLatestMobile);
+    window.addEventListener("resize", ghScrollLatestMobile);
 
     /* Diagonal wave entrance animation */
     function runWave(highlightVermilion) {

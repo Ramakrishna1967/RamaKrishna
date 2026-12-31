@@ -1109,14 +1109,17 @@
     var velTilt = reduced ? 0 : clamp(scrollVel * 0.00018, -0.24, 0.24);
 
     var isMobile = viewW < 760;
-    smoothX += ((isMobile ? pose.nx * halfW * 0.25 : pose.nx * halfW) - smoothX) * k;
-    smoothY += ((pose.ny * halfH) - smoothY) * k;
-    smoothS += (pose.s - smoothS) * k;
+    var targetNX = isMobile ? mix(pose.nx * 0.78, 0.0, pose.heroMode) : pose.nx;
+    var targetNY = isMobile ? mix((pose.dark > 0.5 && pose.nx > 0.72) ? 0.63 : 0.75, 0.04, pose.heroMode) : pose.ny;
+    var targetS  = isMobile ? pose.s * mix((pose.dark > 0.5 && pose.nx > 0.72) ? 0.24 : 0.30, 0.96, pose.heroMode) : pose.s;
+    smoothX += ((targetNX * halfW) - smoothX) * k;
+    smoothY += ((targetNY * halfH) - smoothY) * k;
+    smoothS += (targetS - smoothS) * k;
     smoothDark += (pose.dark - smoothDark) * (1 - Math.exp(-dt * 6.0));
-    smoothRib += (pose.ribbon - smoothRib) * (1 - Math.exp(-dt * 10.0));
-    smoothCaust += (pose.caustic - smoothCaust) * (1 - Math.exp(-dt * 5.5));
+    smoothRib += ((isMobile ? pose.ribbon * pose.heroMode : pose.ribbon) - smoothRib) * (1 - Math.exp(-dt * 10.0));
+    smoothCaust += ((isMobile ? 0.0 : pose.caustic) - smoothCaust) * (1 - Math.exp(-dt * 5.5));
 
-    var responsiveBase = isMobile ? 0.90 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.18, 0.86, 1.24);
+    var responsiveBase = isMobile ? clamp(halfW * 0.27, 0.36, 0.48) : clamp(Math.min(viewW / 1280, viewH / 760) * 1.18, 0.86, 1.24);
     var heroShrink = 1.0 - smoothstep(clamp((smoothShatter - 0.02) / 0.14, 0, 1));
     var effS = smoothS * responsiveBase * (1 + totalCrack * 0.045) * (0.28 + 0.72 * heroShrink);
     var shake = totalCrack * totalCrack * 0.095;
@@ -1136,7 +1139,7 @@
     internalGroup.position.copy(heroBlock.position); internalGroup.scale.copy(heroBlock.scale); internalGroup.rotation.copy(heroBlock.rotation);
 
     updateRibbonTexture(pose.ring, smoothDark > 0.5);
-    var ribScale = effS * (isMobile ? 0.94 : 1.04), ribSpin = reduced ? 0.0 : -t * 0.18;
+    var ribScale = effS * (isMobile ? 0.80 : 1.04), ribSpin = reduced ? 0.0 : -t * 0.18;
     [ribbonBack, ribbonFront].forEach(function (rm) {
       rm.position.set(bx, by - 0.06 * effS, 0); rm.scale.setScalar(ribScale);
       rm.rotation.set(0.38 + smoothMY * 0.07 + velTilt * 0.4, ribSpin, 0.48); rm.visible = smoothRib > 0.05 && heroBlock.visible;
@@ -1165,8 +1168,8 @@
     }
 
     /* --- Physical 16-Piece Continuous Shatter & Re-Assembly Animation --- */
-    var originWX = (isMobile ? sh.originX * 0.25 : sh.originX) * halfW;
-    var originWY = sh.originY * halfH;
+    var originWX = (isMobile ? sh.originX * 0.55 : sh.originX) * halfW;
+    var originWY = (isMobile ? 0.52 : sh.originY) * halfH;
     var shardsActive = smoothShatter > 0.015;
     var eSpread = 1.0 - Math.pow(1.0 - smoothShatter, 3.0); /* snappy burst → silky weightless float */
     var arcEnv = Math.sin(smoothShatter * Math.PI);        /* parabolic ballistic arc mid-flight */
@@ -1176,13 +1179,13 @@
       var sm = shards[si], ud = sm.userData;
       sm.visible = shardsActive;
       if (!shardsActive) continue;
-      var targetWX = (isMobile ? ud.nx * 0.72 : ud.nx) * halfW;
+      var targetWX = (isMobile ? Math.sign(ud.nx || 1) * Math.max(0.86, Math.abs(ud.nx)) : ud.nx) * halfW;
       var targetWY = ud.ny * halfH;
       var px = lerp(originWX + ud.cx * 0.85, targetWX, eSpread) + Math.sin(t * ud.drift * 0.7 + ud.ph) * 0.12 * eSpread;
       var py = lerp(originWY + ud.cy * 0.85, targetWY, eSpread) + ud.arc * arcEnv * 0.85 + Math.sin(t * ud.drift + ud.ph) * 0.18 * eSpread;
       var pz = lerp(ud.cz * 0.7, ud.nz, eSpread) + arcEnv * 0.65;
       sm.position.set(px, py, pz);
-      var sc = (isMobile ? 0.52 : 1.0) * (0.26 + 0.28 * shardScaleFade) * (1.0 + arcEnv * 0.20);
+      var sc = (isMobile ? 0.22 : 1.0) * (0.26 + 0.28 * shardScaleFade) * (1.0 + arcEnv * 0.20);
       sm.scale.setScalar(sc);
       sm.rotation.set(
         ud.rx0 + ud.spinX * eSpread + t * ud.idleSpd * 0.6 + velTilt * 1.4,
