@@ -354,8 +354,9 @@
     for (var s = 1; s <= steps; s++) {
       var t = s / steps;
       var puv = [fromUV[0] + dx * t, fromUV[1] + dy * t];
-      splatDye(puv, 21 - 5 * Math.sin(e * Math.PI), 0.22);
-      splatVel(puv, [dirX * 0.26, dirY * 0.26], 30);
+      var mScale = window.innerWidth < 760 ? 0.58 : 1.0;
+      splatDye(puv, (21 - 5 * Math.sin(e * Math.PI)) * mScale, 0.22);
+      splatVel(puv, [dirX * 0.26, dirY * 0.26], 30 * mScale);
     }
     lastDir = [dirX, dirY];
     introLastUV = uv;

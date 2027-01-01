@@ -1256,14 +1256,18 @@
     var velTilt = reduced ? 0 : clamp(scrollVel * 0.00018, -0.24, 0.24);
 
     var isMobile = viewW < 760;
-    smoothX += ((isMobile ? pose.nx * halfW * 0.25 : pose.nx * halfW) - smoothX) * k;
-    smoothY += ((pose.ny * halfH) - smoothY) * k;
-    smoothS += (pose.s - smoothS) * k;
+    /* On mobile: center balanced hero crystal, and park compact accent crystal cleanly in open upper-right slot on text sections! */
+    var mobTargetX = pose.heroMode > 0.45 ? 0.0 : 0.68 * halfW;
+    var mobTargetY = pose.heroMode > 0.45 ? 0.02 * halfH : 0.68 * halfH;
+    var mobTargetS = pose.heroMode > 0.45 ? pose.s : Math.min(pose.s, 0.24);
+    smoothX += ((isMobile ? mobTargetX : pose.nx * halfW) - smoothX) * k;
+    smoothY += ((isMobile ? mobTargetY : pose.ny * halfH) - smoothY) * k;
+    smoothS += ((isMobile ? mobTargetS : pose.s) - smoothS) * k;
     smoothDark += (pose.dark - smoothDark) * (1 - Math.exp(-dt * 6.0));
     smoothRib += (pose.ribbon - smoothRib) * (1 - Math.exp(-dt * 10.0));
     smoothCaust += (pose.caustic - smoothCaust) * (1 - Math.exp(-dt * 5.5));
 
-    var responsiveBase = isMobile ? 1.08 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.44, 1.04, 1.55);
+    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.44, 1.04, 1.55);
     var combinedShatter = Math.max(smoothShatter, manualShatter);
     var heroShrink = 1.0 - smoothstep(clamp((combinedShatter - 0.02) / 0.14, 0, 1));
     var effS = smoothS * responsiveBase * (1 + totalCrack * 0.045) * (0.28 + 0.72 * heroShrink);
@@ -1325,7 +1329,7 @@
       var py = lerp(originWY + ud.cy * 0.85, targetWY, eSpread) + ud.arc * arcEnv * 0.85 + Math.sin(t * ud.drift + ud.ph) * 0.18 * eSpread;
       var pz = lerp(ud.cz * 0.7, ud.nz, eSpread) + arcEnv * 0.65;
       sm.position.set(px, py, pz);
-      var sc = (isMobile ? 0.62 : 1.0) * (0.42 + 0.44 * shardScaleFade) * (1.0 + arcEnv * 0.24);
+      var sc = (isMobile ? 0.38 : 1.0) * (0.42 + 0.44 * shardScaleFade) * (1.0 + arcEnv * 0.24);
       sm.scale.setScalar(sc);
       sm.rotation.set(
         ud.rx0 + ud.spinX * eSpread + t * ud.idleSpd * 0.6 + velTilt * 1.4,
@@ -1380,7 +1384,8 @@
         tu.ry0 + t * tu.spinY + tu.spinBoost * 0.85,
         tu.rz0 + t * tu.spinZ
       );
-      tp.scale.setScalar(isMobile ? 0.78 : 1.0);
+      tp.visible = !isMobile || tpi < 10;
+      tp.scale.setScalar(isMobile ? 0.48 : 1.0);
     }
 
     iceMaterial.uniforms.uTime.value = t; iceMaterial.uniforms.uDark.value = smoothDark;
