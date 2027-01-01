@@ -461,7 +461,12 @@ html.noblend .orbit-ring{color:var(--ink);mix-blend-mode:normal}
 /* ---------- GitHub activity graph (interactive crystal cells) ---------- */
 .a12-gh{padding:clamp(60px,10vh,120px) 0 clamp(90px,14vh,160px)}
 .a12-gh-wrap{position:relative;margin:clamp(30px,5vh,56px) var(--m) 0;perspective:1000px}
-.a12-gh-scroll{overflow-x:auto;padding:16px 4px 20px;scrollbar-width:none}
+.a12-gh-scroll{overflow:visible;padding:8px 0 12px}
+.a12-gh-scroll.gh-sky-host{overflow:visible}
+.gh-sky-stage{position:relative;width:100%;height:clamp(300px,46vh,460px);border-radius:16px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+.gh-sky-canvas{display:block;width:100%;height:100%}
+.gh-sky-hint{position:absolute;right:14px;bottom:10px;opacity:.42;pointer-events:none;font-size:10px!important}
+@media (max-width:759px){.gh-sky-stage{height:clamp(260px,42vh,340px)}.gh-sky-hint{right:50%;transform:translateX(50%);white-space:nowrap}}
 .a12-gh-scroll::-webkit-scrollbar{display:none;width:0;height:0}
 .a12-gh-grid{display:grid;grid-template-rows:repeat(7,var(--ghc,13px));grid-auto-flow:column;grid-auto-columns:var(--ghc,13px);gap:3px;width:max-content;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.19,1,.22,1);will-change:transform}
 .gh-cell{border-radius:2.5px;background:#ddd9cf;cursor:pointer;transition:opacity .7s var(--ease),transform .7s var(--ease),box-shadow .25s var(--ease)}
