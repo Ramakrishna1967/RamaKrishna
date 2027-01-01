@@ -1256,10 +1256,13 @@
     var velTilt = reduced ? 0 : clamp(scrollVel * 0.00018, -0.24, 0.24);
 
     var isMobile = viewW < 760;
-    /* On mobile: center balanced hero crystal, and park compact accent crystal cleanly in open upper-right slot on text sections! */
-    var mobTargetX = pose.heroMode > 0.45 ? 0.0 : 0.68 * halfW;
-    var mobTargetY = pose.heroMode > 0.45 ? 0.02 * halfH : 0.68 * halfH;
-    var mobTargetS = pose.heroMode > 0.45 ? pose.s : Math.min(pose.s, 0.24);
+    /* On mobile: keep Hero untouched; smoothly travel down to the bottom & grow slightly larger as you scroll to the end! */
+    var mobMaxSY = Math.max(1, document.documentElement.scrollHeight - viewH);
+    var mobEndProg = clamp(sy / mobMaxSY, 0, 1);
+    var mobTravel = smoothstep(clamp((mobEndProg - 0.10) / 0.90, 0, 1));
+    var mobTargetX = pose.heroMode > 0.45 ? 0.0 : 0.64 * halfW;
+    var mobTargetY = pose.heroMode > 0.45 ? 0.02 * halfH : lerp(0.56 * halfH, -0.58 * halfH, mobTravel);
+    var mobTargetS = pose.heroMode > 0.45 ? pose.s : lerp(0.32, 0.44, mobTravel);
     smoothX += ((isMobile ? mobTargetX : pose.nx * halfW) - smoothX) * k;
     smoothY += ((isMobile ? mobTargetY : pose.ny * halfH) - smoothY) * k;
     smoothS += ((isMobile ? mobTargetS : pose.s) - smoothS) * k;
