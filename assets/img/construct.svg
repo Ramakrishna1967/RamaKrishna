@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#191918"/>
+  <g stroke="#f0ede6" stroke-opacity=".08" stroke-width="1">
+    <path d="M96 0V1023M440 0V1023M784 0V1023M1128 0V1023M1504 0V1023"/>
+    <path d="M0 112H1600M0 911H1600"/>
+  </g>
+  <!-- clean 2x2 architectural agent grid -->
+  <g transform="translate(880,210)">
+    <g fill="none" stroke="#f0ede6" stroke-opacity=".24" stroke-width="1">
+      <rect x="0" y="0" width="290" height="220"><animate attributeName="stroke-opacity" values="0.72;0.2;0.2;0.2;0.72" dur="6s" repeatCount="indefinite"/></rect>
+      <rect x="314" y="0" width="290" height="220"><animate attributeName="stroke-opacity" values="0.2;0.72;0.2;0.2;0.2" dur="6s" repeatCount="indefinite"/></rect>
+      <rect x="0" y="244" width="290" height="220"><animate attributeName="stroke-opacity" values="0.2;0.2;0.72;0.2;0.2" dur="6s" repeatCount="indefinite"/></rect>
+      <rect x="314" y="244" width="290" height="220"><animate attributeName="stroke-opacity" values="0.2;0.2;0.2;0.72;0.2" dur="6s" repeatCount="indefinite"/></rect>
+    </g>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f0ede6" fill-opacity=".48">
+      <text x="24" y="40">01</text><text x="338" y="40">02</text><text x="24" y="284">03</text><text x="338" y="284">04</text>
+    </g>
+    <g font-family="Helvetica Neue,Arial,sans-serif" font-size="28" font-weight="500" fill="#f0ede6" letter-spacing="-0.6">
+      <text x="24" y="184">Supervisor</text><text x="338" y="184">Planner</text>
+      <text x="24" y="428">Sandbox</text><text x="338" y="428">Reviewer</text>
+    </g>
+  </g>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#f0ede6" fill-opacity=".55" letter-spacing="1.5">04 — FOUR-AGENT CODING ASSISTANT</text>
+  <text x="96" y="640" font-family="Helvetica Neue,Arial,sans-serif" font-size="146" font-weight="600" fill="#f0ede6" letter-spacing="-6">Construct</text>
+  <text x="100" y="706" font-family="Helvetica Neue,Arial,sans-serif" font-size="28" fill="#f0ede6" fill-opacity=".65">Cyclic workflows, streaming tokens, Docker sandbox.</text>
+  <text x="96" y="880" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#f0ede6" fill-opacity=".42" letter-spacing="1.2">LANGGRAPH · FASTAPI · DOCKER · 2025</text>
+</svg>

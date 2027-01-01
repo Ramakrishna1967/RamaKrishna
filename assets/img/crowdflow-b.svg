@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#181715"/>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#f0ede6" fill-opacity=".5" letter-spacing="1.5">CROWDFLOW — PIPELINE</text>
+  <g stroke="#f0ede6" stroke-opacity=".18" stroke-width="1">
+    <line x1="96" y1="390" x2="1504" y2="390"/><line x1="96" y1="620" x2="1504" y2="620"/>
+  </g>
+  <g font-family="Helvetica Neue,Arial,sans-serif" font-size="68" font-weight="600" fill="#f0ede6" letter-spacing="-2.5">
+    <text x="96" y="528">Sense</text><text x="456" y="528">Simulate</text><text x="866" y="528">Predict</text><text x="1220" y="528" fill="#e26444">Explain</text>
+  </g>
+  <text x="96" y="886" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#f0ede6" fill-opacity=".45">4,000 AGENTS · REAL-TIME BOTTLENECK DETECTION</text>
+</svg>

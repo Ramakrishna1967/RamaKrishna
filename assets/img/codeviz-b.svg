@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#121622"/>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#f2f0eb" fill-opacity=".5" letter-spacing="1.5">CODEVIZ — SCHEMA</text>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#f2f0eb">
+    <text x="96" y="420" font-size="140" font-weight="600" letter-spacing="-6">05</text>
+    <text x="96" y="476" font-family="ui-monospace,Menlo,monospace" font-size="18" fill-opacity=".55">NODE TYPES</text>
+    <text x="540" y="420" font-size="140" font-weight="600" letter-spacing="-6">06</text>
+    <text x="540" y="476" font-family="ui-monospace,Menlo,monospace" font-size="18" fill-opacity=".55">RELATIONSHIPS</text>
+    <text x="1040" y="420" font-size="140" font-weight="600" letter-spacing="-6">1:1</text>
+    <text x="1040" y="476" font-family="ui-monospace,Menlo,monospace" font-size="18" fill-opacity=".55">LINE CITATIONS</text>
+  </g>
+  <line x1="96" y1="540" x2="1504" y2="540" stroke="#f2f0eb" stroke-opacity=".16"/>
+  <text x="96" y="610" font-family="ui-monospace,Menlo,monospace" font-size="22" fill="#f2f0eb" fill-opacity=".68">MATCH (f:Function)-[:CALLS]-&gt;(g:Function) RETURN f.file, f.line, g.name</text>
+  <text x="96" y="886" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#f2f0eb" fill-opacity=".42">CYPHER · REACT FLOW · GRAPH RAG</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#f2f0eb"/>
+  <g stroke="#121212" stroke-opacity=".09" stroke-width="1">
+    <path d="M96 0V1023M440 0V1023M784 0V1023M1128 0V1023M1504 0V1023"/>
+    <path d="M0 112H1600M0 300H1600M0 720H1600M0 911H1600"/>
+  </g>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#121212" fill-opacity=".55" letter-spacing="1.5">SHADOW — LIFECYCLE</text>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#121212">
+    <line x1="96" y1="360" x2="1504" y2="360" stroke="#121212" stroke-width="1.5"/>
+    <text x="96" y="438" font-family="ui-monospace,Menlo,monospace" font-size="16" fill-opacity=".5">01</text>
+    <text x="96" y="510" font-size="54" font-weight="600" letter-spacing="-2">Deploy</text>
+    <text x="96" y="556" font-size="20" fill-opacity=".62">Spin up from orchestrator</text>
+
+    <text x="440" y="438" font-family="ui-monospace,Menlo,monospace" font-size="16" fill-opacity=".5">02</text>
+    <text x="440" y="510" font-size="54" font-weight="600" letter-spacing="-2">Customize</text>
+    <text x="440" y="556" font-size="20" fill-opacity=".62">Tools, prompts, own keys</text>
+
+    <text x="784" y="438" font-family="ui-monospace,Menlo,monospace" font-size="16" fill-opacity=".5">03</text>
+    <text x="784" y="510" font-size="54" font-weight="600" letter-spacing="-2">Run</text>
+    <text x="784" y="556" font-size="20" fill-opacity=".62">Plans, asks before acting</text>
+
+    <text x="1128" y="438" font-family="ui-monospace,Menlo,monospace" font-size="16" fill-opacity=".5">04</text>
+    <text x="1128" y="510" font-size="54" font-weight="600" letter-spacing="-2">Report</text>
+    <text x="1128" y="556" font-size="20" fill-opacity=".62">Structured output log</text>
+  </g>
+  <text x="96" y="880" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#121212" fill-opacity=".48" letter-spacing="1.2">WINDOWS · LOCAL-FIRST · YOUR KEYS</text>
+</svg>

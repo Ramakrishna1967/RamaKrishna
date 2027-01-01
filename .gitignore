@@ -1,0 +1,5 @@
+# Temporary Chrome/CDP browser profile caches
+docs/research/daikifujita/*-profile/
+_tmp_*/
+.DS_Store
+Thumbs.db

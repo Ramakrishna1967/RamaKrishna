@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rama Krishna</title>
+<meta name="description" content="Rama Krishna · Multi-agent systems, graph RAG, developer tools and production observability. Founder of SHADOW.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rama Krishna">
+<meta property="og:description" content="Multi-agent systems, graph RAG, developer tools and production observability. Founder of SHADOW.">
+<meta property="og:image" content="assets/img/shadow.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== Preloader ===== -->
+<div class="ds-preloader" id="preloader" role="dialog" aria-label="Enter">
+  <div class="ds-pre-count-wrap" aria-hidden="true"><span class="ds-pre-count" id="preCount">000</span></div>
+  <button type="button" class="ds-pre-enter" id="preEnter" aria-label="Enter">[<span>Enter</span>]</button>
+</div>
+
+<!-- ===== Fixed atmosphere layers ===== -->
+<div class="a12-scroll-bar" id="scrollBar" aria-hidden="true"></div>
+<div class="a7-sky" aria-hidden="true"></div>
+<div class="a7-lines" data-lines aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="a7-grain" aria-hidden="true"></div>
+<canvas class="a7-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+<div class="orbit-ring" id="orbitRing" aria-hidden="true">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs><path id="orbitPath" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0"></path></defs>
+    <text><textPath id="orbitTextPath" href="#orbitPath"></textPath></text>
+  </svg>
+</div>
+<div class="a12-pcap" id="pcap" aria-hidden="true"><span class="t"></span><span class="k"></span></div>
+<div class="a7-cursor" id="cursor" aria-hidden="true">
+  <svg class="cursor-shard" id="cursorShard" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="5" y="1" width="4" height="2" fill="#dff1ff"/><rect x="3" y="3" width="8" height="2" fill="#bfe0f7"/>
+    <rect x="2" y="5" width="11" height="2" fill="#9fd4ff"/><rect x="2" y="7" width="12" height="3" fill="#7fc4f2"/>
+    <rect x="4" y="10" width="9" height="2" fill="#a8d8f8"/><rect x="5" y="12" width="6" height="2" fill="#dff1ff"/>
+    <rect x="6" y="3" width="2" height="3" fill="#ffffff"/><rect x="9" y="7" width="2" height="2" fill="#ff4fa3"/>
+    <rect x="4" y="9" width="2" height="2" fill="#7df9ff"/><rect x="8" y="4" width="2" height="2" fill="#ffe38f"/>
+  </svg>
+  <span class="a7-cursor-label" id="cursorLabel"></span>
+  <i class="a7-dr">
+    <b class="rw"><b class="r"></b></b><b class="g"></b>
+    <svg viewBox="0 0 84 84"><circle class="h" cx="42" cy="42" r="27.72"/><circle class="a" id="dreamArc" cx="42" cy="42" r="31.02"/></svg>
+    <em id="dreamLabel"></em>
+  </i>
+</div>
+
+<!-- ===== Header ===== -->
+<header class="site-header" id="siteHeader">
+  <a class="h-name label" href="#top" data-site-name>Rama Krishna</a>
+  <nav class="h-nav label" aria-label="Primary">
+    <a href="#work">Work</a><a href="https://shadowagents.online/" id="labLink" target="_blank" rel="noopener">SHADOW</a><a href="#about">About</a>
+  </nav>
+  <div class="h-time label"><span class="h-clock" id="localTime">--:--:--</span></div>
+  <a class="h-contact label" href="#contact">Contact</a>
+  <div class="aw-menu label" id="mobileMenu">
+    <button type="button" id="menuBtn" aria-expanded="false">Menu</button>
+    <ul class="aw-menu-list">
+      <li style="--i:0"><a href="#work">Work</a></li>
+      <li style="--i:1"><a href="https://shadowagents.online/" id="labLinkM" target="_blank" rel="noopener">SHADOW</a></li>
+      <li style="--i:2"><a href="#about">About</a></li>
+      <li style="--i:3"><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="aw" id="main">
+
+  <!-- ===== Hero ===== -->
+  <section class="a12-hero" data-hero aria-label="Introduction">
+    <span id="top" class="aw-anchor"></span>
+    <h1 class="a12-name" id="heroName" aria-label="Systems that act. Agents that endure. Rama Krishna, AI Engineer.">
+      <span class="a13b-track" id="heroTrack" aria-hidden="true"></span>
+    </h1>
+    <div class="a12-meta aw-grid">
+      <span data-rv><span class="label" data-role-line>AI Engineer</span><br><span data-city>Remote, India</span></span>
+      <span class="aw-dim" data-rv style="--d:.1">Multi-agent · Graph RAG · Observability · Dev Tools</span>
+    </div>
+    <a class="a12-x label" id="heroX" href="https://x.com/1967krish" target="_blank" rel="noopener">X ↗</a>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section class="a12-about" id="about">
+    <span class="about-memory-aura" id="memoryAura" aria-hidden="true"></span>
+    <div class="a12-head aw-grid">
+      <span class="label" data-rv>About</span>
+      <span class="aw-dim label" data-rv style="--d:.05" data-availability>Open to work</span>
+      <span class="label aw-r" data-rv style="--d:.1" data-site-name>Rama Krishna</span>
+    </div>
+    <h2 class="a12-say" id="aboutStatement"></h2>
+    <div class="a12-bio aw-grid">
+      <div class="en">
+        <p class="lead" id="aboutLead"></p>
+        <p id="aboutBody"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Disciplines ===== -->
+  <section class="a12-disc" id="disciplines">
+    <div class="a12-head aw-grid">
+      <span class="label" data-rv>Disciplines</span>
+      <span class="aw-dim label" data-rv style="--d:.05">What I do</span>
+      <span class="label aw-r" data-rv style="--d:.1" data-count-disc>05</span>
+    </div>
+    <ul class="a12-dl" id="discList"></ul>
+  </section>
+
+  <!-- ===== Works: sticky horizontal filmstrip ===== -->
+  <section class="a12-works" id="work">
+    <div class="a12-wpin">
+      <div class="a12-whead aw-grid a12-head">
+        <span class="label">Selected work</span>
+        <span class="aw-dim label" id="workCounter">01 / 06</span>
+        <span class="label aw-r">2024 — 2026</span>
+      </div>
+      <div class="a12-track" id="workTrack"></div>
+    </div>
+  </section>
+
+  <!-- ===== GitHub activity graph ===== -->
+  <section class="a12-gh" id="github-graph" aria-label="GitHub contribution activity">
+    <div class="a12-head aw-grid">
+      <span class="label" data-rv>GitHub activity</span>
+      <span class="aw-dim label" data-rv style="--d:.05" id="ghUserLabel">Commits</span>
+      <span class="label aw-r" data-rv style="--d:.1" id="ghTotalLabel">— contributions</span>
+    </div>
+    <div class="a12-gh-wrap" id="ghWrap" data-rv>
+      <div class="a12-gh-scroll">
+        <div class="a12-gh-grid" id="ghGrid" role="img" aria-label="Interactive GitHub contribution graph"></div>
+      </div>
+      <div class="a12-gh-meta">
+        <span class="label" id="ghStreak">— day streak</span>
+        <span class="label aw-dim" id="ghBest">Best day —</span>
+        <span class="a12-gh-years" id="ghYears"></span>
+      </div>
+    </div>
+    <div class="a12-gh-tip" id="ghTip" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== SHADOW platform feature ===== -->
+  <section class="a7-dream" id="dream-mode">
+    <div class="a7-dpin">
+      <div class="a7-dtop aw-grid">
+        <span class="label">SHADOW</span>
+        <span class="aw-dim label">Local-first / Windows</span>
+        <span class="label aw-r">2026</span>
+      </div>
+      <h3 class="a12-shname" data-rv>SHADOW</h3>
+      <p class="a12-shdesc" data-rv style="--d:.08">SHADOW is a multi-agent platform for Windows. It doesn't give you one assistant. It gives you a <span class="a12-shhl">team</span>.<br><br>Create as many agents as you need, each with its own role, model, permissions, and schedule. One organizes your files while another researches the web, a third executes terminal commands, and a fourth operates a single window on your screen. All of them work side by side, <span class="a12-shhl">on your own PC</span>.</p>
+      <a class="a7-pill a7-dgo" id="enterDreamBtn" href="https://shadowagents.online/" target="_blank" rel="noopener" data-cursor="Open SHADOW">
+        <i class="a12-ddot" aria-hidden="true"><i></i><i></i></i><span>Open SHADOW ↗</span>
+      </a>
+      <div class="a7-dfoot aw-grid">
+        <span class="label">Local-first multi-agent platform for your PC — your keys</span>
+        <a class="label aw-r aw-dim ul" href="https://apps.microsoft.com/detail/9P52N15720DG?hl=en-us&amp;gl=US&amp;ocid=pdpshare" target="_blank" rel="noopener">Get it on Microsoft Store ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Awards ===== -->
+  <section class="a12-rec" id="awards">
+    <div class="a12-head aw-grid">
+      <span class="label" data-rv>Track record</span>
+      <span class="aw-dim label" data-rv style="--d:.05">Shipped &amp; open source</span>
+      <span class="label aw-r" data-rv style="--d:.1">All years</span>
+    </div>
+    <p class="a12-rnum" id="awardNum" data-rv aria-label="Awards count">00</p>
+    <div class="a12-rin aw-grid">
+      <ul class="a12-rtab" id="awardList"></ul>
+    </div>
+  </section>
+
+  <!-- ===== Contact ===== -->
+  <section class="a12-ct" id="contact">
+    <div class="a12-head aw-grid">
+      <span class="label" data-rv>Contact</span>
+      <span class="aw-dim label" data-rv style="--d:.05">Elsewhere</span>
+      <span class="label aw-r" data-rv style="--d:.1" data-site-name>Rama Krishna</span>
+    </div>
+    <h2 class="a12-hello" id="helloTitle" aria-label="Build with me."><span class="a12-hl" aria-hidden="true"><span>Build</span><span>with me.</span></span></h2>
+    <div class="a7-ctl aw-grid">
+      <div class="c1" data-rv>
+        <span class="label aw-dim">Got a project in mind?</span>
+        <div class="a12-email-row">
+          <a class="a7-big a12-email-link" id="emailBig" href="mailto:krish@shadowagents.online"><span class="ul">krish@shadowagents.online</span></a>
+          <button type="button" class="a12-copy-btn" id="copyEmailBtn" aria-label="Copy email krish@shadowagents.online" title="Copy email">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M14.5 5.2H7.6A2.4 2.4 0 0 0 5.2 7.6v6.9a2.4 2.4 0 0 0 2.4 2.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="8.6" y="8.6" width="10.4" height="10.4" rx="2.6" fill="currentColor"/>
+            </svg>
+            <span class="a12-copied" id="copyEmailBadge" aria-live="polite">Copied</span>
+          </button>
+        </div>
+      </div>
+      <div class="c2" data-rv style="--d:.08">
+        <span class="label aw-dim">Elsewhere</span>
+        <span id="socialList"></span>
+      </div>
+      <div class="c3" data-rv style="--d:.16">
+        <span class="label aw-dim">Multi-agent platform</span>
+        <a class="a12-wopen" id="contactDreamBtn" href="https://shadowagents.online/" target="_blank" rel="noopener"><span class="ul">Open SHADOW</span><span class="a12-warr">↗</span></a>
+      </div>
+    </div>
+    <div class="a7-foot aw-grid">
+      <span class="label aw-dim">© <span id="yearNow">2026</span> SHADOW — <span data-site-name>Rama Krishna</span>.</span>
+      <a class="label" href="#top">Back to top ↑</a>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Case overlay ===== -->
+<div class="aw-case" id="caseOverlay" hidden role="dialog" aria-modal="true" aria-label="Project details">
+  <div class="a7c-top aw-grid a12-head">
+    <span><button type="button" id="caseBack"><span class="ul">Back</span><span class="a7c-barr">←</span></button></span>
+    <span class="label aw-dim" id="caseKicker">Selected work</span>
+    <span class="label aw-r"><a class="a7c-live" id="caseLiveTop" href="#" target="_blank" rel="noopener"><span class="ul">Live site</span> <span class="arr">↗</span></a></span>
+  </div>
+  <div class="a7c-hero">
+    <figure class="a7c-hfig"><img id="caseHeroImg" alt=""></figure>
+    <h2 class="a7c-title"><span class="a7c-rise"><span id="caseTitle">Project</span></span></h2>
+  </div>
+  <div class="a7c-intro aw-grid">
+    <span class="label a7c-k" id="caseType">Type</span>
+    <p class="a7c-sum" id="caseSummary"></p>
+    <dl class="a7c-dl" id="caseDl"></dl>
+  </div>
+  <div class="a7c-gal aw-grid" id="caseGallery"></div>
+  <div class="a7c-nx">
+    <div class="a7c-nx-top aw-grid">
+      <span class="label">Next project</span>
+      <span class="label">Next ↑</span>
+    </div>
+    <button type="button" class="a7c-nx-t" id="caseNextBtn"><span id="caseNextTitle">Next</span></button>
+    <div class="a7c-nx-crop"><figure class="a7c-nx-img" id="caseNextImgWrap"><img id="caseNextImg" alt=""></figure></div>
+  </div>
+</div>
+<div class="a10-fly" id="flyImg" hidden aria-hidden="true"><img alt=""><i class="a10-fly-line"></i></div>
+
+<!-- Bottom navigation pill -->
+<div class="wake-pill" id="wakePill" role="group" aria-label="Primary switch">
+  <button type="button" id="wakeBtn" class="active">Work</button>
+  <button type="button" id="dreamBtn"><i class="a12-ddot" aria-hidden="true"><i></i><i></i></i>SHADOW</button>
+</div>
+
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/github-data.js"></script>
+<script src="js/github-graph.js"></script>
+<script src="assets/vendor/three.global.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/block.js"></script>
+</body>
+</html>

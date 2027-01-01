@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#e4e3df"/>
+  <g stroke="#141414" stroke-opacity=".08" stroke-width="1">
+    <path d="M96 0V1023M440 0V1023M784 0V1023M1128 0V1023M1504 0V1023"/>
+    <path d="M0 112H1600M0 911H1600"/>
+  </g>
+  <!-- clean orthogonal git worktree branch diagram -->
+  <g transform="translate(860,200)" stroke="#141414" fill="none" stroke-width="2">
+    <line x1="80" y1="0" x2="80" y2="540"/>
+    <path id="wtA" d="M80 90 C180 90 190 160 280 160 L440 160 L440 380 L280 380 C190 380 180 440 80 440"/>
+    <path id="wtB" d="M80 180 C160 180 170 250 280 250 L560 250 L560 470 L280 470 C170 470 160 510 80 510" stroke-opacity=".55"/>
+    <circle r="4.5" fill="#141414" stroke="none"><animateMotion dur="5.5s" repeatCount="indefinite"><mpath href="#wtA"/></animateMotion></circle>
+    <circle r="4" fill="#141414" fill-opacity=".65" stroke="none"><animateMotion dur="6.8s" begin="1.1s" repeatCount="indefinite"><mpath href="#wtB"/></animateMotion></circle>
+    <circle cx="80" cy="90" r="8" fill="#141414"/>
+    <circle cx="280" cy="160" r="8" fill="#e4e3df"/>
+    <circle cx="440" cy="270" r="8" fill="#141414"/>
+    <circle cx="280" cy="250" r="8" fill="#e4e3df"/>
+    <circle cx="560" cy="360" r="8" fill="#141414"/>
+    <circle cx="80" cy="440" r="10" fill="#141414"/>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#141414" stroke="none">
+      <text x="64" y="95" text-anchor="end">main</text>
+      <text x="292" y="142">wt/agent-a</text>
+      <text x="292" y="232">wt/agent-b</text>
+      <text x="64" y="445" text-anchor="end">merge gate</text>
+    </g>
+  </g>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#141414" fill-opacity=".55" letter-spacing="1.5">03 — TERMINAL ORCHESTRATOR</text>
+  <text x="96" y="640" font-family="Helvetica Neue,Arial,sans-serif" font-size="170" font-weight="600" fill="#141414" letter-spacing="-7">Swarm</text>
+  <text x="100" y="706" font-family="Helvetica Neue,Arial,sans-serif" font-size="28" fill="#141414" fill-opacity=".65">Parallel coding agents on isolated git worktrees.</text>
+  <text x="96" y="880" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#141414" fill-opacity=".46" letter-spacing="1.2">PYTHON · TREE-SITTER · GIT · 2026</text>
+</svg>

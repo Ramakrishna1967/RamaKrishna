@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1023" preserveAspectRatio="xMidYMid slice">
+  <rect width="1600" height="1023" fill="#121212"/>
+  <g stroke="#f2f0eb" stroke-opacity=".08" stroke-width="1">
+    <path d="M96 0V1023M440 0V1023M784 0V1023M1128 0V1023M1504 0V1023"/>
+    <path d="M0 112H1600M0 911H1600"/>
+  </g>
+  <!-- minimal desktop orchestrator window -->
+  <g transform="translate(804,156) scale(0.92)">
+    <rect width="700" height="460" fill="#181818" stroke="#f2f0eb" stroke-opacity=".28" stroke-width="1.5"/>
+    <line x1="0" y1="44" x2="700" y2="44" stroke="#f2f0eb" stroke-opacity=".18" stroke-width="1"/>
+    <circle cx="24" cy="22" r="4" fill="#f2f0eb" fill-opacity=".35"/>
+    <circle cx="40" cy="22" r="4" fill="#f2f0eb" fill-opacity=".2"/>
+    <circle cx="56" cy="22" r="4" fill="#f2f0eb" fill-opacity=".2"/>
+    <text x="86" y="27" font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f2f0eb" fill-opacity=".55" letter-spacing="1.2">shadow-desktop / orchestrator</text>
+    <line x1="196" y1="44" x2="196" y2="460" stroke="#f2f0eb" stroke-opacity=".14" stroke-width="1"/>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#f2f0eb" fill-opacity=".48">
+      <text x="26" y="96" fill="#f2f0eb" fill-opacity=".95">01  Deploy</text>
+      <text x="26" y="138">02  Customize</text>
+      <text x="26" y="180">03  Run</text>
+      <text x="26" y="222">04  Report</text>
+      <text x="26" y="422" font-size="12" fill-opacity=".36">local-first</text>
+    </g>
+    <rect x="232" y="84" width="430" height="68" fill="#1f1f1f" stroke="#f2f0eb" stroke-opacity=".16"/>
+    <text x="254" y="114" font-family="Helvetica Neue,Arial,sans-serif" font-size="15" font-weight="500" fill="#f2f0eb">Research Agent</text>
+    <text x="254" y="136" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#f2f0eb" fill-opacity=".48">status: ready · local keys</text>
+    <circle cx="640" cy="110" r="3.5" fill="#f2f0eb"><animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.6s" repeatCount="indefinite"/></circle>
+    <rect x="232" y="172" width="430" height="68" fill="#1f1f1f" stroke="#f2f0eb" stroke-opacity=".16"/>
+    <text x="254" y="202" font-family="Helvetica Neue,Arial,sans-serif" font-size="15" font-weight="500" fill="#f2f0eb">Filesystem Agent</text>
+    <text x="254" y="224" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#f2f0eb" fill-opacity=".48">status: idle · approval gate on</text>
+    <rect x="232" y="260" width="430" height="68" fill="#1f1f1f" stroke="#f2f0eb" stroke-opacity=".16"/>
+    <text x="254" y="290" font-family="Helvetica Neue,Arial,sans-serif" font-size="15" font-weight="500" fill="#f2f0eb">Report Writer</text>
+    <text x="254" y="312" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#f2f0eb" fill-opacity=".48">output: markdown summary</text>
+    <line x1="232" y1="366" x2="662" y2="366" stroke="#f2f0eb" stroke-opacity=".12"/>
+    <text x="232" y="402" font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#f2f0eb" fill-opacity=".55">win32 · microsoft store · 2026</text>
+  </g>
+  <text x="96" y="168" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#f2f0eb" fill-opacity=".55" letter-spacing="1.5">01 — WINDOWS DESKTOP PLATFORM</text>
+  <text x="96" y="640" font-family="Helvetica Neue,Arial,sans-serif" font-size="136" font-weight="600" fill="#f2f0eb" letter-spacing="-6">SHADOW</text>
+  <text x="100" y="706" font-family="Helvetica Neue,Arial,sans-serif" font-size="28" font-weight="400" fill="#f2f0eb" fill-opacity=".68" letter-spacing="-0.4">Local-first multi-agent platform for your PC.</text>
+  <text x="96" y="880" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#f2f0eb" fill-opacity=".42" letter-spacing="1.2">MICROSOFT STORE · 2026</text>
+  <text x="1504" y="880" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="16" fill="#f2f0eb" fill-opacity=".42" letter-spacing="1.2">shadowagents.online</text>
+</svg>
