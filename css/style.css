@@ -118,7 +118,7 @@ a:hover .ul,button:hover .ul,a:focus-visible .ul,button:focus-visible .ul{backgr
 
 /* hero */
 .a12-hero{position:relative;height:100vh;height:100lvh;min-height:600px}
-.a12-name{position:absolute;left:0;right:0;top:38%;margin:0;padding-left:var(--m);font-weight:600;font-size:9vw;line-height:.86;letter-spacing:-.0415em;white-space:nowrap;overflow-x:clip;overflow-y:visible}
+.a12-name{position:absolute;left:0;right:0;top:38%;margin:0;padding-left:var(--m);font-weight:600;font-size:9vw;line-height:.86;letter-spacing:-.0415em;white-space:nowrap;overflow-x:clip;overflow-y:visible;transform:translate3d(0,var(--hero-y,0px),0) scale(var(--hero-s,1));transform-origin:center center;opacity:var(--hero-o,1);will-change:transform,opacity}
 .a13b-track{display:inline-flex;align-items:flex-start;will-change:transform}
 .a12-name .fx-w{display:inline-block;white-space:nowrap}
 .a12-name .fx-c{display:inline-block;padding:.32em .22em .42em;margin:-.32em -.22em -.42em;transform:translate(0,var(--cy,0px));transition:transform .45s var(--ease),opacity .35s var(--ease);transition-delay:calc(var(--ci,0)*4ms + .02s)}

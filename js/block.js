@@ -438,6 +438,9 @@
       uTime: { value: 0 },
       uDark: { value: 0 },
       uCrack: { value: 0 },
+      uVel: { value: 0 },
+      uScroll: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
       uDispersion: { value: 0.0042 },
       uRefractionStrength: { value: 0.064 },
       uHeroMode: { value: 1.0 }
@@ -462,9 +465,25 @@
       "uniform sampler2D uBackTex; uniform sampler2D uBgTex; uniform sampler2D uDetailTex;",
       "uniform vec2 uResolution; uniform float uNearZ; uniform float uFarZ;",
       "uniform float uTime; uniform float uDark; uniform float uCrack;",
+      "uniform float uVel; uniform float uScroll; uniform vec2 uMouse;",
       "uniform float uDispersion; uniform float uRefractionStrength; uniform float uHeroMode;",
       "varying vec3 vNormalW; varying vec3 vNormalV; varying vec3 vWorldPos; varying vec3 vLocalPos; varying vec3 vViewPos;",
       "varying float vEdge; varying float vFrost; varying float vFacet; varying float vFrontDepth;",
+      "",
+      "/* Fast procedural cellular fracture-edge network for realistic glacial lightning fissures */",
+      "float fHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }",
+      "float voronoiEdge(vec3 x){",
+      "  vec3 n = floor(x), f = fract(x);",
+      "  float md1 = 8.0, md2 = 8.0;",
+      "  for(int k=-1;k<=1;k++) for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){",
+      "    vec3 g = vec3(float(i), float(j), float(k));",
+      "    vec3 o = vec3(fHash(n+g), fHash(n+g+vec3(11.3,7.1,3.7)), fHash(n+g+vec3(5.2,19.1,9.3)));",
+      "    vec3 r = g + o - f;",
+      "    float d = dot(r, r);",
+      "    if(d < md1){ md2 = md1; md1 = d; } else if(d < md2){ md2 = d; }",
+      "  }",
+      "  return sqrt(md2) - sqrt(md1);",
+      "}",
       "",
       "vec3 linearToSRGB(vec3 c){",
       "  vec3 lo = c * 12.92;",
@@ -477,23 +496,29 @@
       "  return texture2D(uDetailTex, p.yz*scale).rgb*w.x + texture2D(uDetailTex, p.zx*scale).rgb*w.y + texture2D(uDetailTex, p.xy*scale).rgb*w.z;",
       "}",
       "",
-      "/* High-contrast photographic studio environment (linear HDR) with deep negative-fill flags */",
-      "vec3 studioEnv(vec3 R, float rough, float dark){",
+      "/* 4-Point Commercial Macro-Glass Studio Environment (linear HDR) with moving softbox sweep */",
+      "vec3 studioEnv(vec3 R, float rough, float dark, float sweep, vec2 mOff){",
       "  vec3 dir = normalize(R); float y = dir.y;",
-      "  vec3 topCol = mix(vec3(0.76, 0.83, 0.90), vec3(0.06, 0.13, 0.26), dark);",
-      "  vec3 horCol = mix(vec3(0.24, 0.31, 0.39), vec3(0.012, 0.024, 0.055), dark);",
-      "  vec3 botCol = mix(vec3(0.56, 0.58, 0.56), vec3(0.006, 0.012, 0.028), dark);",
-      "  vec3 env = y > 0.0 ? mix(horCol, topCol, pow(y, 0.60)) : mix(horCol, botCol, pow(-y, 0.70));",
-      "  /* Crisp narrow wet-ice studio softbox reflections */",
-      "  float s1 = smoothstep(0.91 - rough*0.14, 0.975, dot(dir, normalize(vec3(0.32, 0.80, 0.48))));",
-      "  float s2 = smoothstep(0.92 - rough*0.14, 0.985, dot(dir, normalize(vec3(-0.78, 0.28, 0.56))));",
-      "  float s3 = smoothstep(0.93 - rough*0.12, 0.99, dot(dir, normalize(vec3(0.06, -0.68, 0.72))));",
-      "  /* Deep dark negative-fill cards -> realistic obsidian/jet-black glass pockets! */",
-      "  float neg1 = smoothstep(0.45, 0.74, dot(dir, normalize(vec3(0.68, -0.14, 0.72))));",
+      "  vec3 topCol = mix(vec3(0.80, 0.87, 0.94), vec3(0.07, 0.15, 0.30), dark);",
+      "  vec3 horCol = mix(vec3(0.22, 0.29, 0.37), vec3(0.012, 0.024, 0.058), dark);",
+      "  vec3 botCol = mix(vec3(0.60, 0.60, 0.57), vec3(0.006, 0.012, 0.030), dark);",
+      "  vec3 env = y > 0.0 ? mix(horCol, topCol, pow(y, 0.58)) : mix(horCol, botCol, pow(-y, 0.68));",
+      "  /* Dynamic overhead strip-box sweeping subtly with cursor + scroll! */",
+      "  vec3 keyDir = normalize(vec3(0.32 + mOff.x * 0.22 + sin(sweep) * 0.16, 0.80, 0.48));",
+      "  float stripBand = exp(-pow(dot(dir, normalize(vec3(keyDir.z, 0.0, -keyDir.x))) * 7.5, 2.0)) * smoothstep(0.66, 0.96, dot(dir, keyDir));",
+      "  float s1 = smoothstep(0.90 - rough*0.14, 0.975, dot(dir, keyDir));",
+      "  /* Cool arctic left rim strip */",
+      "  float s2 = smoothstep(0.91 - rough*0.14, 0.985, dot(dir, normalize(vec3(-0.80, 0.28 + mOff.y * 0.14, 0.52))));",
+      "  /* Warm champagne lower bounce reflector */",
+      "  float s3 = smoothstep(0.92 - rough*0.12, 0.99, dot(dir, normalize(vec3(0.10, -0.70, 0.70))));",
+      "  /* Deep dark negative-fill flags -> authentic obsidian glass contrast! */",
+      "  float neg1 = smoothstep(0.44, 0.74, dot(dir, normalize(vec3(0.68, -0.14, 0.72))));",
       "  float neg2 = smoothstep(0.54, 0.80, dot(dir, normalize(vec3(-0.62, -0.38, 0.68))));",
       "  float neg3 = smoothstep(0.66, 0.88, dot(dir, normalize(vec3(0.18, 0.22, 0.96))));",
-      "  env *= (1.0 - max(max(neg1 * 0.96, neg2 * 0.92), neg3 * 0.55) * mix(1.0, 0.65, dark));",
-      "  env += mix(vec3(1.65, 1.72, 1.82), vec3(0.56, 0.86, 1.32), dark) * (s1 * 1.0 + s2 * 0.68 + s3 * 0.25);",
+      "  env *= (1.0 - max(max(neg1 * 0.96, neg2 * 0.92), neg3 * 0.52) * mix(1.0, 0.64, dark));",
+      "  env += mix(vec3(1.80, 1.88, 1.98), vec3(0.62, 0.92, 1.42), dark) * (s1 * 0.95 + stripBand * 0.36);",
+      "  env += mix(vec3(1.25, 1.50, 1.82), vec3(0.40, 0.86, 1.48), dark) * (s2 * 0.72);",
+      "  env += mix(vec3(1.55, 1.32, 1.00), vec3(0.56, 0.44, 1.05), dark) * (s3 * 0.34);",
       "  return env;",
       "}",
       "",
@@ -534,9 +559,21 @@
       "  float amp = uRefractionStrength * (0.34 + 0.72 * thickNorm);",
       "  vec2 frostJit = (dFrost.rg - 0.5) * frost * 0.009 * aspectFix;",
       "",
-      "  /* True dual-interface refraction bend (crisp Snell offset through front & back faces) */",
-      "  vec2 baseBend = (N.xy * 0.68 - backN.xy * 0.28 + (dMacro.rg - 0.5) * 0.014) * amp * aspectFix;",
-      "  float dispMag = uDispersion * coreClarity * (0.60 + thickNorm * 0.85 + vEdge * 1.30) * mix(0.95, 0.78, uHeroMode) * (1.0 + uCrack * 1.4);",
+      "  /* Scroll-velocity dispersion surge + dynamic cellular fracture fissures */",
+      "  float velAbs = abs(uVel);",
+      "  float fracVal = 0.0;",
+      "  float fracEdge = 0.0;",
+      "  if (uCrack > 0.02 || velAbs > 0.30) {",
+      "    vec3 fp = vLocalPos * 2.55 + vec3(0.7, -0.4, 1.2) + (dMacro.rgb - 0.5) * 0.42;",
+      "    float vDist = voronoiEdge(fp);",
+      "    fracVal = 1.0 - smoothstep(0.0, mix(0.022, 0.055, uCrack), vDist);",
+      "    float rMask = smoothstep(0.18, 0.95, 1.0 - abs(vLocalPos.y * 0.42));",
+      "    fracEdge = fracVal * rMask * clamp(uCrack * 1.35 + velAbs * 0.52, 0.0, 1.25);",
+      "  }",
+      "  /* Subtle permanent outer bevel micro-fractures (never muddies viewing core!) */",
+      "  float rimCrack = (1.0 - smoothstep(0.0, 0.028, abs(dMicro.r - 0.5) * 2.0)) * smoothstep(0.45, 0.92, 1.0 - ndotv) * 0.22;",
+      "  vec2 baseBend = (N.xy * 0.68 - backN.xy * 0.28 + (dMacro.rg - 0.5) * 0.014 + vec2(fracEdge * 0.18, -fracEdge * 0.12)) * amp * aspectFix;",
+      "  float dispMag = uDispersion * coreClarity * (0.60 + thickNorm * 0.85 + vEdge * 1.30) * mix(0.95, 0.78, uHeroMode) * (1.0 + uCrack * 1.55 + velAbs * 0.62);",
       "  vec2 dispAxis = length(N.xy + backN.xy) > 0.01 ? normalize(N.xy + backN.xy) : (length(N.xy) > 0.01 ? normalize(N.xy) : vec2(0.83, -0.55));",
       "  vec2 dispStep = dispAxis * dispMag * aspectFix;",
       "",
@@ -572,7 +609,8 @@
       "  float fresnel = 0.018 + 0.982 * pow(1.0 - ndotv, 4.2);",
       "  vec3 Vw = normalize(vec3(0.0, 0.0, 12.0) - vWorldPos);",
       "  vec3 Rw = reflect(-Vw, Nw);",
-      "  vec3 reflCol = studioEnv(Rw, frost * 0.50, uDark);",
+      "  float studioSweep = uScroll * 6.28318 * 1.2 + uTime * 0.22;",
+      "  vec3 reflCol = studioEnv(Rw, frost * 0.50, uDark, studioSweep, uMouse);",
       "",
       "  /* Authentic Total-Internal-Reflection (TIR) deep obsidian pockets at steep oblique facets! */",
       "  float tirFactor = smoothstep(0.24, 0.70, steepness) * smoothstep(0.22, 0.76, prismAngle + abs(backN.x) * 0.42);",
@@ -581,14 +619,16 @@
       "  vec3 fireRim = vec3(0.88, 0.34, 0.02) * max(rbEdge, 0.0) * coreClarity * 0.65;",
       "  vec3 iceBlueRim = vec3(0.02, 0.38, 0.96) * max(-rbEdge, 0.0) * coreClarity * 0.72;",
       "",
-      "  /* Razor-sharp wet-ice studio specular highlights (small pinpoint glints, never broad washout!) */",
-      "  vec3 L1 = normalize(vec3(0.38, 0.82, 0.52));",
-      "  vec3 L2 = normalize(vec3(-0.76, 0.28, 0.58));",
+      "  /* 4-Point Studio Specular Rig (moving key strip, cool arctic rim, warm bounce, rear kicker!) */",
+      "  vec3 L1 = normalize(vec3(0.38 + uMouse.x * 0.24, 0.82 - uMouse.y * 0.14, 0.52));",
+      "  vec3 L2 = normalize(vec3(-0.78, 0.28 + uMouse.y * 0.10, 0.56));",
       "  vec3 L3 = normalize(vec3(0.18, -0.78, 0.56));",
-      "  float shin = mix(520.0, 32.0, frost);",
-      "  float spec1 = pow(max(dot(Nw, normalize(L1 + Vw)), 0.0), shin) * mix(1.05, 0.28, frost);",
-      "  float spec2 = pow(max(dot(Nw, normalize(L2 + Vw)), 0.0), shin * 0.62) * mix(0.62, 0.20, frost);",
-      "  float spec3 = pow(max(dot(Nw, normalize(L3 + Vw)), 0.0), 120.0) * 0.28;",
+      "  vec3 L4 = normalize(vec3(0.82, 0.36, -0.44));",
+      "  float shin = mix(560.0, 32.0, frost);",
+      "  float spec1 = pow(max(dot(Nw, normalize(L1 + Vw)), 0.0), shin) * mix(1.22, 0.30, frost);",
+      "  float spec2 = pow(max(dot(Nw, normalize(L2 + Vw)), 0.0), shin * 0.58) * mix(0.76, 0.22, frost);",
+      "  float spec3 = pow(max(dot(Nw, normalize(L3 + Vw)), 0.0), 110.0) * 0.34;",
+      "  float spec4 = pow(max(dot(Nw, normalize(L4 + Vw)), 0.0), 92.0) * mix(0.45, 0.18, frost) * smoothstep(0.35, 0.92, 1.0 - ndotv);",
       "",
       "  /* Chiseled silver sugar-frost strictly on outer shoulder straps & bottom broken tip */",
       "  float grain = 0.46 + 0.54 * dFrost.g;",
@@ -612,10 +652,13 @@
       "  float reflMix = clamp(fresnel * mix(0.68, 0.92, uDark) + mix(0.004, 0.04, uDark), 0.0, 0.86);",
       "  vec3 col = mix(interior, reflCol, reflMix);",
       "",
-      "  /* Specular glints (linear HDR) */",
-      "  col += vec3(1.10, 1.14, 1.18) * spec1;",
-      "  col += mix(vec3(0.84, 0.94, 1.04), vec3(0.46, 0.84, 1.00), uDark) * spec2;",
-      "  col += mix(vec3(1.00, 0.88, 0.68), vec3(0.42, 0.56, 1.00), uDark) * spec3;",
+      "  /* Specular glints + rear studio cyan rim kicker (linear HDR) */",
+      "  col += vec3(1.16, 1.20, 1.26) * spec1;",
+      "  col += mix(vec3(0.82, 0.94, 1.08), vec3(0.46, 0.86, 1.05), uDark) * spec2;",
+      "  col += mix(vec3(1.00, 0.88, 0.66), vec3(0.44, 0.56, 1.02), uDark) * spec3;",
+      "  col += mix(vec3(0.76, 0.93, 1.08), vec3(0.42, 0.82, 1.18), uDark) * spec4;",
+      "  /* Razor-crisp cellular Voronoi fracture fissures + subtle permanent outer micro-fractures */",
+      "  col += mix(vec3(0.95, 0.99, 1.04), vec3(0.54, 0.90, 1.18), uDark) * (fracEdge * 1.18 + rimCrack);",
       "",
       "  /* Dark-section prism edge shimmer */",
       "  if (uDark > 0.01) {",
@@ -1391,13 +1434,24 @@
       tp.scale.setScalar(isMobile ? 0.48 : 1.0);
     }
 
+    /* Scroll-velocity fracture shockwave impulse (flick hard -> glass fissures flash & heal!) */
+    var velNorm = clamp(scrollVel / 1400, -1.0, 1.0);
+    var scrollFracture = smoothstep(0.32, 0.95, Math.abs(velNorm)) * 0.42;
+    var maxScrollY = Math.max(1, document.documentElement.scrollHeight - viewH);
+    var scrollProg = clamp(sy / maxScrollY, 0, 1);
+
     iceMaterial.uniforms.uTime.value = t; iceMaterial.uniforms.uDark.value = smoothDark;
-    iceMaterial.uniforms.uCrack.value = totalCrack; iceMaterial.uniforms.uHeroMode.value = pose.heroMode;
-    crackLines.material.opacity = totalCrack * 0.82; crackSheetMat.uniforms.uDark.value = smoothDark;
-    crackSheetMat.uniforms.uCrackBoost.value = totalCrack;
+    iceMaterial.uniforms.uCrack.value = Math.max(totalCrack, scrollFracture);
+    iceMaterial.uniforms.uVel.value = velNorm;
+    iceMaterial.uniforms.uScroll.value = scrollProg;
+    iceMaterial.uniforms.uMouse.value.set(smoothMX, smoothMY);
+    iceMaterial.uniforms.uHeroMode.value = pose.heroMode;
+    crackLines.material.opacity = Math.max(totalCrack * 0.82, scrollFracture * 0.45); crackSheetMat.uniforms.uDark.value = smoothDark;
+    crackSheetMat.uniforms.uCrackBoost.value = Math.max(totalCrack, scrollFracture * 0.7);
     bubbleMat.opacity = mix(0.16, 0.12, smoothDark) + totalCrack * 0.22;
-    moteMat.uniforms.uTime.value = t; moteMat.uniforms.uDark.value = smoothDark; moteMat.uniforms.uCrack.value = totalCrack;
-    shardMat.uniforms.uTime.value = t; shardMat.uniforms.uDark.value = smoothDark; shardMat.uniforms.uCrack.value = totalCrack * 0.4;
+    moteMat.uniforms.uTime.value = t; moteMat.uniforms.uDark.value = smoothDark; moteMat.uniforms.uCrack.value = Math.max(totalCrack, scrollFracture);
+    shardMat.uniforms.uTime.value = t; shardMat.uniforms.uDark.value = smoothDark; shardMat.uniforms.uCrack.value = Math.max(totalCrack * 0.4, scrollFracture * 0.35);
+    shardMat.uniforms.uVel.value = velNorm; shardMat.uniforms.uScroll.value = scrollProg; shardMat.uniforms.uMouse.value.set(smoothMX, smoothMY);
     shardMat.uniforms.uBackTex.value = backTarget.texture; shardMat.uniforms.uBgTex.value = bgTarget.texture;
 
     paintBackdrop(viewW, viewH, bScale, smoothDark);

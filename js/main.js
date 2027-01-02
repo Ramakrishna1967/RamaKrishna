@@ -422,6 +422,11 @@
       window.__lenisScrollY = typeof lenis.scroll === "number" ? lenis.scroll : window.scrollY;
       var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       document.documentElement.style.setProperty("--sp", Math.max(0, Math.min(1, window.__lenisScrollY / maxScroll)).toFixed(4));
+      /* Cinema hero depth parallax as you dive out of the hero into About */
+      var heroP = Math.max(0, Math.min(1, window.__lenisScrollY / Math.max(1, window.innerHeight * 0.92)));
+      document.documentElement.style.setProperty("--hero-y", (heroP * -72).toFixed(1) + "px");
+      document.documentElement.style.setProperty("--hero-s", (1 + heroP * 0.085).toFixed(4));
+      document.documentElement.style.setProperty("--hero-o", Math.max(0, 1 - heroP * 1.15).toFixed(3));
       filmstrip();
       discDim();
       updateAboutScroll();
