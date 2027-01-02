@@ -981,7 +981,7 @@
 
   /* ---------- Scroll Choreography ---------- */
   var KEYS = {
-    hero:        { nx:  0.00, ny:  0.04, s: 0.92, form: [1.00, 1.00, 1.00], rz:  0.04, rx:  0.05, ryBase: -0.20, spin: 0.20, dark: 0, ribbon: 1, caustic: 0.48, ring: "RAMA KRISHNA · AI ENGINEER ✦ SHADOW · 2026 ✦ " },
+    hero:        { nx:  0.00, ny:  0.04, s: 0.92, form: [1.06, 1.00, 1.02], rz:  0.04, rx:  0.05, ryBase: -0.20, spin: 0.20, dark: 0, ribbon: 1, caustic: 0.48, ring: "RAMA KRISHNA · AI ENGINEER ✦ SHADOW · 2026 ✦ " },
     about:       { nx:  0.76, ny:  0.00, s: 0.54, form: [0.98, 1.06, 0.96], rz:  0.14, rx:  0.16, ryBase:  0.90, spin: 0.14, dark: 0, ribbon: 0, caustic: 1.00, ring: "MULTI-AGENT · GRAPH RAG · OBSERVABILITY · DEV TOOLS ✦ " },
     disciplines: { nx:  0.68, ny: -0.04, s: 0.54, form: [1.14, 0.84, 1.00], rz:  0.95, rx:  0.34, ryBase:  1.75, spin: 0.12, dark: 0, ribbon: 0, caustic: 1.00, ring: "AGENT SYSTEMS ✦ GRAPH RAG ✦ OBSERVABILITY ✦ REAL-TIME ✦ DEV TOOLS ✦ " },
     works:       { nx: -1.45, ny:  0.06, s: 0.40, form: [1.00, 1.00, 1.00], rz:  0.40, rx:  0.22, ryBase:  2.80, spin: 0.22, dark: 0, ribbon: 0, caustic: 0.00, ring: "SHADOW ✦ OXLY ✦ SWARM ✦ CONSTRUCT ✦ CODEVIZ ✦ CROWDFLOW ✦ " },
@@ -1270,7 +1270,7 @@
     smoothRib += (pose.ribbon - smoothRib) * (1 - Math.exp(-dt * 10.0));
     smoothCaust += (pose.caustic - smoothCaust) * (1 - Math.exp(-dt * 5.5));
 
-    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.48, 1.08, 1.62);
+    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.35, 1.02, 1.46);
     var combinedShatter = Math.max(smoothShatter, manualShatter);
     var heroShrink = 1.0 - smoothstep(clamp((combinedShatter - 0.02) / 0.14, 0, 1));
     var effS = smoothS * responsiveBase * (1 + totalCrack * 0.045) * (0.28 + 0.72 * heroShrink);
