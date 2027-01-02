@@ -9,9 +9,9 @@ window.SITE = {
   city: "Remote, India",
   availability: "Open to work",
   email: "krish@shadowagents.online",
-  heroLine1: "Systems that act.",
-  heroLine2: "Agents that endure.",
-  heroItalic: "endure.",
+  heroLine1: "Software with a pulse.",
+  heroLine2: "Quiet by design.",
+  heroItalic: "design.",
   socials: [
     { label: "X / Twitter", url: "https://x.com/1967krish" },
     { label: "GitHub", url: "https://github.com/Ramakrishna1967" },
