@@ -24,7 +24,7 @@
   /* Dark-section mirror canvas (SHADOW & Awards: adaptive electric glacial-violet/cyan aurora!) */
   var darkCanvas = document.createElement("canvas");
   darkCanvas.setAttribute("aria-hidden", "true");
-  darkCanvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;mix-blend-mode:screen;opacity:0.62;filter:hue-rotate(-26deg) saturate(1.22) brightness(1.06);clip-path:inset(100% 0 0 0);will-change:clip-path;";
+  darkCanvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;mix-blend-mode:screen;opacity:0.44;filter:hue-rotate(-26deg) saturate(1.22) brightness(1.06);clip-path:inset(100% 0 0 0);will-change:clip-path;";
   document.body.appendChild(darkCanvas);
   var dCtx = darkCanvas.getContext("2d");
 
@@ -424,7 +424,7 @@
       window.__paintHasDye = true;
     }
     if (!window.__paintHasDye) return;
-    if (now - lastSplatT > 7500) {
+    if (now - lastSplatT > 5500) {
       /* Cleanly clear residue once completely faded out */
       gl.bindFramebuffer(gl.FRAMEBUFFER, dyeA.fbo); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -434,7 +434,7 @@
     }
     advect(velA, velA, velB, 0.955, 0.011);
     var tv = velA; velA = velB; velB = tv;
-    advect(dyeA, velA, dyeB, 0.988, 0.011);
+    advect(dyeA, velA, dyeB, 0.980, 0.011);
     var td = dyeA; dyeA = dyeB; dyeB = td;
     display(now);
   }

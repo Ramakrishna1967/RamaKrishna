@@ -47,7 +47,7 @@
     return;
   }
 
-  var maxDpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  var maxDpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.5 : 2.0);
   renderer.setPixelRatio(maxDpr);
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -741,26 +741,26 @@
   var shards = [], sRng = mulberry32(55211);
   /* 16 balanced outer-margin rest positions — keeps every project card 100% readable while framing Works! */
   var shardDefs = [
-    /* Left column cluster — positioned cleanly ABOVE the bottom-left project title block! */
-    { nx: -0.89, ny:  0.64, nz: -0.6, sx: 0.38, sy: 0.48, sz: 0.30, arc:  0.55 },
-    { nx: -0.84, ny:  0.22, nz: -0.3, sx: 0.28, sy: 0.40, sz: 0.24, arc:  0.35 },
-    { nx: -0.64, ny:  0.46, nz: -0.8, sx: 0.24, sy: 0.20, sz: 0.18, arc:  0.45 },
-    { nx: -0.72, ny:  0.02, nz: -0.7, sx: 0.20, sy: 0.16, sz: 0.16, arc: -0.20 },
+    /* Left column cluster — pushed gently outward so Works titles/cards breathe cleanly! */
+    { nx: -0.92, ny:  0.66, nz: -0.6, sx: 0.36, sy: 0.46, sz: 0.28, arc:  0.55 },
+    { nx: -0.90, ny:  0.22, nz: -0.3, sx: 0.26, sy: 0.38, sz: 0.22, arc:  0.35 },
+    { nx: -0.82, ny:  0.52, nz: -0.8, sx: 0.22, sy: 0.18, sz: 0.16, arc:  0.45 },
+    { nx: -0.88, ny:  0.00, nz: -0.7, sx: 0.18, sy: 0.15, sz: 0.14, arc: -0.20 },
     /* Top & bottom delicate splinter chips */
-    { nx: -0.48, ny:  0.80, nz: -1.1, sx: 0.22, sy: 0.16, sz: 0.16, arc:  0.75 },
-    { nx: -0.10, ny:  0.85, nz: -1.2, sx: 0.18, sy: 0.22, sz: 0.14, arc:  0.82 },
-    { nx:  0.36, ny:  0.82, nz: -1.1, sx: 0.24, sy: 0.15, sz: 0.16, arc:  0.70 },
-    { nx:  0.14, ny: -0.84, nz: -1.0, sx: 0.20, sy: 0.14, sz: 0.14, arc: -0.55 },
+    { nx: -0.54, ny:  0.84, nz: -1.1, sx: 0.20, sy: 0.15, sz: 0.15, arc:  0.75 },
+    { nx: -0.10, ny:  0.88, nz: -1.2, sx: 0.16, sy: 0.20, sz: 0.13, arc:  0.82 },
+    { nx:  0.40, ny:  0.85, nz: -1.1, sx: 0.22, sy: 0.14, sz: 0.15, arc:  0.70 },
+    { nx:  0.14, ny: -0.86, nz: -1.0, sx: 0.18, sy: 0.13, sz: 0.13, arc: -0.55 },
     /* Right edge dramatic crystal pieces */
-    { nx:  0.90, ny:  0.68, nz: -0.6, sx: 0.42, sy: 0.52, sz: 0.30, arc:  0.60 },
-    { nx:  0.94, ny:  0.04, nz: -0.4, sx: 0.30, sy: 0.44, sz: 0.24, arc:  0.22 },
-    { nx:  0.88, ny: -0.62, nz: -0.5, sx: 0.40, sy: 0.34, sz: 0.28, arc: -0.35 },
-    { nx:  0.60, ny: -0.80, nz: -0.9, sx: 0.22, sy: 0.18, sz: 0.16, arc: -0.50 },
-    /* Fine tumbling glass micro-shards adding depth parallax */
-    { nx: -0.74, ny:  0.42, nz:  0.2, sx: 0.14, sy: 0.22, sz: 0.12, arc:  0.92 },
-    { nx: -0.58, ny: -0.32, nz:  0.3, sx: 0.13, sy: 0.18, sz: 0.11, arc:  0.48 },
-    { nx:  0.74, ny:  0.40, nz:  0.1, sx: 0.15, sy: 0.21, sz: 0.12, arc:  0.85 },
-    { nx:  0.72, ny: -0.28, nz:  0.2, sx: 0.14, sy: 0.17, sz: 0.11, arc: -0.30 }
+    { nx:  0.92, ny:  0.70, nz: -0.6, sx: 0.40, sy: 0.50, sz: 0.28, arc:  0.60 },
+    { nx:  0.95, ny:  0.04, nz: -0.4, sx: 0.28, sy: 0.42, sz: 0.22, arc:  0.22 },
+    { nx:  0.90, ny: -0.64, nz: -0.5, sx: 0.38, sy: 0.32, sz: 0.26, arc: -0.35 },
+    { nx:  0.74, ny: -0.84, nz: -0.9, sx: 0.20, sy: 0.16, sz: 0.14, arc: -0.50 },
+    /* Fine tumbling glass micro-shards framing outer margins */
+    { nx: -0.86, ny:  0.42, nz:  0.2, sx: 0.13, sy: 0.20, sz: 0.11, arc:  0.92 },
+    { nx: -0.82, ny: -0.38, nz:  0.3, sx: 0.12, sy: 0.16, sz: 0.10, arc:  0.48 },
+    { nx:  0.86, ny:  0.42, nz:  0.1, sx: 0.14, sy: 0.20, sz: 0.11, arc:  0.85 },
+    { nx:  0.86, ny: -0.34, nz:  0.2, sx: 0.13, sy: 0.16, sz: 0.10, arc: -0.30 }
   ];
   for (var si = 0; si < shardDefs.length; si++) {
     var df = shardDefs[si];
@@ -981,7 +981,7 @@
 
   /* ---------- Scroll Choreography ---------- */
   var KEYS = {
-    hero:        { nx:  0.00, ny:  0.04, s: 0.92, form: [1.06, 1.00, 1.04], rz:  0.04, rx:  0.05, ryBase: -0.20, spin: 0.20, dark: 0, ribbon: 1, caustic: 0.48, ring: "RAMA KRISHNA · AI ENGINEER ✦ SHADOW · 2026 ✦ " },
+    hero:        { nx:  0.00, ny:  0.04, s: 0.92, form: [1.00, 1.00, 1.00], rz:  0.04, rx:  0.05, ryBase: -0.20, spin: 0.20, dark: 0, ribbon: 1, caustic: 0.48, ring: "RAMA KRISHNA · AI ENGINEER ✦ SHADOW · 2026 ✦ " },
     about:       { nx:  0.76, ny:  0.00, s: 0.54, form: [0.98, 1.06, 0.96], rz:  0.14, rx:  0.16, ryBase:  0.90, spin: 0.14, dark: 0, ribbon: 0, caustic: 1.00, ring: "MULTI-AGENT · GRAPH RAG · OBSERVABILITY · DEV TOOLS ✦ " },
     disciplines: { nx:  0.68, ny: -0.04, s: 0.54, form: [1.14, 0.84, 1.00], rz:  0.95, rx:  0.34, ryBase:  1.75, spin: 0.12, dark: 0, ribbon: 0, caustic: 1.00, ring: "AGENT SYSTEMS ✦ GRAPH RAG ✦ OBSERVABILITY ✦ REAL-TIME ✦ DEV TOOLS ✦ " },
     works:       { nx: -1.45, ny:  0.06, s: 0.40, form: [1.00, 1.00, 1.00], rz:  0.40, rx:  0.22, ryBase:  2.80, spin: 0.22, dark: 0, ribbon: 0, caustic: 0.00, ring: "SHADOW ✦ OXLY ✦ SWARM ✦ CONSTRUCT ✦ CODEVIZ ✦ CROWDFLOW ✦ " },
@@ -1029,7 +1029,7 @@
   var viewW = 1280, viewH = 720, halfH = 3.67, halfW = 6.52, bScale = 1.0;
   function resize() {
     viewW = Math.max(1, window.innerWidth); viewH = Math.max(1, window.innerHeight);
-    maxDpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    maxDpr = Math.min(window.devicePixelRatio || 1, viewW < 760 ? 1.5 : 2.0);
     renderer.setPixelRatio(maxDpr); renderer.setSize(viewW, viewH, false);
     camera.aspect = viewW / viewH; camera.updateProjectionMatrix();
     halfH = Math.tan(THREE.MathUtils.degToRad(FOV_DEG * 0.5)) * CAM_Z; halfW = halfH * camera.aspect;
@@ -1270,7 +1270,7 @@
     smoothRib += (pose.ribbon - smoothRib) * (1 - Math.exp(-dt * 10.0));
     smoothCaust += (pose.caustic - smoothCaust) * (1 - Math.exp(-dt * 5.5));
 
-    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.44, 1.04, 1.55);
+    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.22, 0.94, 1.32);
     var combinedShatter = Math.max(smoothShatter, manualShatter);
     var heroShrink = 1.0 - smoothstep(clamp((combinedShatter - 0.02) / 0.14, 0, 1));
     var effS = smoothS * responsiveBase * (1 + totalCrack * 0.045) * (0.28 + 0.72 * heroShrink);
