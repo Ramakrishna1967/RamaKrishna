@@ -1270,7 +1270,7 @@
     smoothRib += (pose.ribbon - smoothRib) * (1 - Math.exp(-dt * 10.0));
     smoothCaust += (pose.caustic - smoothCaust) * (1 - Math.exp(-dt * 5.5));
 
-    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.22, 0.94, 1.32);
+    var responsiveBase = isMobile ? 0.64 : clamp(Math.min(viewW / 1280, viewH / 760) * 1.48, 1.08, 1.62);
     var combinedShatter = Math.max(smoothShatter, manualShatter);
     var heroShrink = 1.0 - smoothstep(clamp((combinedShatter - 0.02) / 0.14, 0, 1));
     var effS = smoothS * responsiveBase * (1 + totalCrack * 0.045) * (0.28 + 0.72 * heroShrink);
