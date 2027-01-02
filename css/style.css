@@ -501,6 +501,48 @@ html.noblend .orbit-ring{color:var(--ink);mix-blend-mode:normal}
 .a12-copy-btn.is-copied .a12-copied{opacity:1;transform:translate(-50%,0)}
 @media (max-width:759px){.a12-meta{bottom:82px}}
 
+/* ---------- Agency-level polish: optical lens, atmosphere shift, sound toggle, masked titles, glass case fade, award preview, skyline chips ---------- */
+.a7-sky{transition:filter .35s linear;background:radial-gradient(ellipse 90% 80% at 50% 42%,color-mix(in srgb,#f4f2ec calc(100% - var(--temp,0)*14%),#dce4ee) 0%,color-mix(in srgb,var(--paper) calc(100% - var(--temp,0)*18%),#cfd8e5) 62%,color-mix(in srgb,#e4e1d9 calc(100% - var(--temp,0)*20%),#c2cddc) 100%)}
+.site-header .h-time{align-items:center;gap:14px}
+.site-header .h-snd{display:inline-flex;align-items:center;gap:6px;padding:2px 0;opacity:.72;transition:opacity .25s var(--ease)}
+.site-header .h-snd:hover{opacity:1}
+.site-header .h-snd svg path{transition:transform .35s var(--ease);transform-origin:center}
+.site-header .h-snd[aria-pressed="false"] svg{opacity:.55}
+.site-header .h-snd[aria-pressed="true"]{opacity:1}
+.site-header .h-snd[aria-pressed="true"] svg{animation:sndPulse 1.6s ease-in-out infinite}
+.sr-snd{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes sndPulse{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
+
+/* #1 Real-time optical cursor lens over Works project plates */
+.a12-plate .a12-sheen{background:radial-gradient(110px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.34) 0%,rgba(220,242,255,.16) 48%,rgba(143,109,255,.14) 68%,rgba(255,180,95,.09) 79%,transparent 92%)}
+.a12-plate:hover .a12-sheen::after{content:"";position:absolute;left:var(--mx,50%);top:var(--my,50%);width:104px;height:104px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 2px 0 10px rgba(96,214,255,.28),inset -2px 0 10px rgba(255,168,72,.24);backdrop-filter:contrast(1.06) brightness(1.05);-webkit-backdrop-filter:contrast(1.06) brightness(1.05)}
+
+/* #4 Masked cinema title reveals */
+.a12-shname,.a12-rnum,.a12-hello .a12-hl>span{clip-path:inset(0 0 0 0);transition:clip-path .85s var(--ease),transform .9s var(--ease),text-shadow .5s var(--ease)}
+.aw.js .a12-shname:not(.in),.aw.js .a12-rnum:not(.in){clip-path:inset(100% 0 0 0);transform:translate3d(0,32px,0)}
+.aw.js .a12-shname.in,.aw.js .a12-rnum.in{animation:cinemaSnap .75s var(--ease) both}
+@keyframes cinemaSnap{0%{text-shadow:-.05em 0 rgba(255,168,72,.45),.05em 0 rgba(96,214,255,.45)}100%{text-shadow:0 0 transparent,0 0 transparent}}
+
+/* #5 Seamless frosted-glass case study fade */
+.aw-case{overflow-x:hidden;animation:caseFade .42s var(--ease) both}
+.aw-case[hidden]{animation:none}
+@keyframes caseFade{from{opacity:0;backdrop-filter:blur(0px)}to{opacity:1;backdrop-filter:blur(8px)}}
+
+/* #6 Magnetic floating glass preview on Track Record rows */
+.a12-aprev{position:fixed;left:0;top:0;z-index:26;width:236px;padding:6px;border-radius:12px;background:rgba(24,24,28,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 22px 48px rgba(0,0,0,.42);pointer-events:none;opacity:0;transform:translate3d(0,0,0) scale(.92);transition:opacity .26s var(--ease),transform .32s var(--ease);overflow:hidden}
+.a12-aprev.on{opacity:1;transform:translate3d(var(--ax,0px),var(--ay,0px),0) scale(1)}
+.a12-aprev img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#111}
+.a12-aprev span{display:block;padding:7px 4px 2px;color:#eceae4;opacity:.78;font-size:10px!important}
+@media (hover:none),(max-width:759px){.a12-aprev,.a12-plate:hover .a12-sheen::after{display:none!important}}
+
+/* #7 Minimalist 3D GitHub skyline camera preset chips */
+.gh-sky-cams{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.gh-sky-cams button{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid rgba(18,18,18,.16);background:transparent;color:var(--ink);cursor:pointer;transition:background .28s var(--ease),color .28s var(--ease),border-color .28s var(--ease)}
+.gh-sky-cams button:hover{border-color:#121212}
+.gh-sky-cams button.on{background:#121212;color:#eceae4;border-color:#121212}
+.a12-gh-meta{gap:10px 18px}
+@media (max-width:759px){.gh-sky-cams{width:100%;margin-top:4px}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}
   .a7-grain,.a12-mouse>i,.a12-name .a12-it .fx-c::before{animation:none!important}

@@ -368,14 +368,57 @@
       '</span><span class="hn">' + a.honor + "</span></li>";
   }).join("");
   var awardList = $("#awardList");
+  var awardPreview = $("#awardPreview");
+  var apImg = awardPreview ? awardPreview.querySelector("img") : null;
+  var apTxt = awardPreview ? awardPreview.querySelector("span") : null;
+  var apTX = 0, apTY = 0, apX = 0, apY = 0, apOpen = false;
+  function findProjectForAward(projName) {
+    var needle = String(projName || "").toLowerCase().trim();
+    for (var i = 0; i < S.projects.length; i++) {
+      if (S.projects[i].title.toLowerCase() === needle) return S.projects[i];
+    }
+    return null;
+  }
+  if (awardPreview && finePointer && !reduced) {
+    (function apTick() {
+      if (apOpen) {
+        apX += (apTX - apX) * 0.16;
+        apY += (apTY - apY) * 0.16;
+        awardPreview.style.setProperty("--ax", apX.toFixed(1) + "px");
+        awardPreview.style.setProperty("--ay", apY.toFixed(1) + "px");
+      }
+      requestAnimationFrame(apTick);
+    })();
+  }
   $$(".a12-rrow", awardList).forEach(function (row) {
-    row.addEventListener("mouseenter", function () {
+    var pNameEl = row.querySelector(".p");
+    var proj = pNameEl ? findProjectForAward(pNameEl.textContent) : null;
+    row.addEventListener("mouseenter", function (e) {
       awardList.classList.add("hov");
       $$(".a12-rrow", awardList).forEach(function (r) { r.classList.toggle("on", r === row); });
+      if (awardPreview && proj && finePointer && apImg && apTxt) {
+        apImg.src = proj.image;
+        apTxt.textContent = proj.title + " · " + proj.year + " · " + proj.type;
+        var rr = row.getBoundingClientRect();
+        var cx = typeof e.clientX === "number" ? e.clientX : rr.left + Math.min(rr.width * 0.45, 220);
+        var cy = typeof e.clientY === "number" ? e.clientY : rr.top + rr.height * 0.5;
+        apTX = Math.min(window.innerWidth - 260, cx + 24);
+        apTY = Math.max(24, Math.min(window.innerHeight - 190, cy - 82));
+        if (!apOpen) { apX = apTX; apY = apTY; }
+        apOpen = true;
+        awardPreview.classList.add("on");
+      }
     });
+    row.addEventListener("mousemove", function (e) {
+      if (!apOpen) return;
+      var maxLeft = window.innerWidth - 260;
+      apTX = Math.min(maxLeft, e.clientX + 24);
+      apTY = Math.max(24, Math.min(window.innerHeight - 190, e.clientY - 82));
+    }, { passive: true });
     row.addEventListener("mouseleave", function () {
       awardList.classList.remove("hov");
       $$(".a12-rrow.on", awardList).forEach(function (r) { r.classList.remove("on"); });
+      if (awardPreview) { apOpen = false; awardPreview.classList.remove("on"); }
     });
     row.addEventListener("focus", function () { row.dispatchEvent(new Event("mouseenter")); });
     row.addEventListener("blur", function () { row.dispatchEvent(new Event("mouseleave")); });
@@ -422,11 +465,17 @@
       window.__lenisScrollY = typeof lenis.scroll === "number" ? lenis.scroll : window.scrollY;
       var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       document.documentElement.style.setProperty("--sp", Math.max(0, Math.min(1, window.__lenisScrollY / maxScroll)).toFixed(4));
-      /* Cinema hero depth parallax as you dive out of the hero into About */
+      /* Cinema hero depth parallax + #2 room temperature shift approaching SHADOW */
       var heroP = Math.max(0, Math.min(1, window.__lenisScrollY / Math.max(1, window.innerHeight * 0.92)));
       document.documentElement.style.setProperty("--hero-y", (heroP * -72).toFixed(1) + "px");
       document.documentElement.style.setProperty("--hero-s", (1 + heroP * 0.085).toFixed(4));
       document.documentElement.style.setProperty("--hero-o", Math.max(0, 1 - heroP * 1.15).toFixed(3));
+      var dmEl = document.getElementById("dream-mode");
+      if (dmEl) {
+        var dr = dmEl.getBoundingClientRect();
+        var temp = dr.top > 0 ? Math.max(0, Math.min(1, 1 - dr.top / (window.innerHeight * 1.8))) : Math.max(0, Math.min(1, (dr.bottom + window.innerHeight * 0.8) / (window.innerHeight * 1.6)));
+        document.documentElement.style.setProperty("--temp", temp.toFixed(3));
+      }
       filmstrip();
       discDim();
       updateAboutScroll();
@@ -578,7 +627,15 @@
   });
   $("#caseNextImgWrap").addEventListener("click", function () { $("#caseNextBtn").click(); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeCase(); if (window.__closeDream) window.__closeDream(); }
+    if (e.key === "Escape") { closeCase(); if (window.__closeDream) window.__closeDream(); return; }
+    if (!overlay.hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      var step = e.key === "ArrowRight" ? 1 : -1;
+      var nextIdx = (currentCase + step + S.projects.length) % S.projects.length;
+      currentCase = nextIdx;
+      overlay.scrollTop = 0;
+      fillCase(nextIdx);
+      if (window.__playUiTick) window.__playUiTick();
+    }
   });
 
   /* ---------- project caption follows cursor ---------- */

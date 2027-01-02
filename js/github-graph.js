@@ -334,10 +334,70 @@
   var dummy = new THREE.Object3D();
   var tmpCol = new THREE.Color();
 
-  /* Smooth camera orbit state */
+  /* Smooth camera orbit state + agency presets (ISO / FRONT / TOP / PEAK) */
   var orbitYaw = -0.34, orbitPitch = 0.56;
   var targetYaw = -0.34, targetPitch = 0.56;
+  var orbitDist = 25.5, targetDist = 25.5;
+  var lookTarget = new THREE.Vector3(0, 1.15, 0);
+  var targetLook = new THREE.Vector3(0, 1.15, 0);
   var dragging = false, dragMoved = false, lastDX = 0, lastDY = 0;
+  var activePreset = "iso";
+  var camBar = null;
+
+  function applyPreset(name) {
+    activePreset = name;
+    var isMob = stageW < 640;
+    var baseDist = isMob ? 62 : 25.5;
+    if (name === "iso") {
+      targetYaw = -0.34; targetPitch = 0.56; targetDist = baseDist;
+      targetLook.set(0, isMob ? 0.8 : 1.15, 0);
+    } else if (name === "front") {
+      targetYaw = 0.0; targetPitch = 0.14; targetDist = isMob ? 64 : 27.5;
+      targetLook.set(0, 1.6, 0);
+    } else if (name === "top") {
+      targetYaw = 0.0; targetPitch = 1.24; targetDist = isMob ? 56 : 26.0;
+      targetLook.set(0, 0.0, 0);
+    } else if (name === "peak") {
+      var peakIdx = -1, peakH = -1;
+      for (var i = 0; i < towerCount; i++) {
+        if (towers[i].targetH > peakH) { peakH = towers[i].targetH; peakIdx = i; }
+      }
+      if (peakIdx >= 0) {
+        var pk = towers[peakIdx];
+        pk.pop = 0.85;
+        targetYaw = -0.46; targetPitch = 0.34; targetDist = isMob ? 30 : 19.5;
+        targetLook.set(pk.x, pk.targetH * 0.68, pk.z);
+        var r = canvas.getBoundingClientRect();
+        setHover(peakIdx, r.left + r.width * 0.5, r.top + r.height * 0.38);
+        if (window.__playUiTick) window.__playUiTick();
+      }
+    }
+    if (camBar) {
+      Array.prototype.forEach.call(camBar.querySelectorAll("button"), function (b) {
+        b.classList.toggle("on", b.dataset.preset === name);
+      });
+    }
+  }
+
+  /* Mount minimalist camera preset chips right inside #ghWrap metadata bar */
+  var ghMeta = wrap.querySelector(".a12-gh-meta");
+  if (ghMeta) {
+    camBar = document.createElement("div");
+    camBar.className = "gh-sky-cams";
+    camBar.setAttribute("role", "group");
+    camBar.setAttribute("aria-label", "3D camera presets");
+    [["iso", "ISO"], ["front", "FRONT"], ["top", "TOP"], ["peak", "PEAK"]].forEach(function (pr) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.preset = pr[0];
+      b.textContent = pr[1];
+      if (pr[0] === "iso") b.className = "on";
+      b.addEventListener("click", function () { applyPreset(pr[0]); });
+      camBar.appendChild(b);
+    });
+    if (yearsEl && yearsEl.parentNode === ghMeta) ghMeta.insertBefore(camBar, yearsEl);
+    else ghMeta.appendChild(camBar);
+  }
 
   function computeTowerHeight(day, level) {
     var jitter = dayHash(day.date);
@@ -634,21 +694,24 @@
     var dt = Math.min(clock.getDelta(), 0.05);
     var t = clock.elapsedTime;
 
-    /* Snappy drag tracking + gentle architectural sway when untouched */
-    var swayYaw = (!reduced && !dragging && hoveredIdx < 0) ? Math.sin(t * 0.24) * 0.07 : 0;
-    var kCam = 1 - Math.exp(-dt * (dragging ? 12.0 : 6.0));
+    /* Snappy drag tracking + smooth camera preset fly-to + gentle architectural sway when untouched */
+    var isMobile = stageW < 640;
+    var defaultDist = isMobile ? 62 : 25.5;
+    if (activePreset === "iso" && !dragging) targetDist = defaultDist;
+    var swayYaw = (!reduced && !dragging && hoveredIdx < 0 && activePreset === "iso") ? Math.sin(t * 0.24) * 0.07 : 0;
+    var kCam = 1 - Math.exp(-dt * (dragging ? 12.0 : 5.2));
     orbitYaw += ((targetYaw + swayYaw) - orbitYaw) * kCam;
     orbitPitch += (targetPitch - orbitPitch) * kCam;
+    orbitDist += (targetDist - orbitDist) * kCam;
+    lookTarget.lerp(targetLook, kCam);
 
-    var isMobile = stageW < 640;
-    var dist = isMobile ? 62 : 25.5;
-    var effPitch = isMobile ? Math.max(0.58, orbitPitch) : orbitPitch;
+    var effPitch = isMobile ? Math.max(0.28, orbitPitch) : orbitPitch;
     camera.position.set(
-      Math.sin(orbitYaw) * Math.cos(effPitch) * dist,
-      Math.sin(effPitch) * dist + (isMobile ? 2.0 : 0.8),
-      Math.cos(orbitYaw) * Math.cos(effPitch) * dist
+      lookTarget.x + Math.sin(orbitYaw) * Math.cos(effPitch) * orbitDist,
+      lookTarget.y + Math.sin(effPitch) * orbitDist + (isMobile ? 1.4 : 0.6),
+      lookTarget.z + Math.cos(orbitYaw) * Math.cos(effPitch) * orbitDist
     );
-    camera.lookAt(0, isMobile ? 0.8 : 1.15, 0);
+    camera.lookAt(lookTarget);
 
     updateInstances(dt, t);
     renderer.render(scene, camera);
